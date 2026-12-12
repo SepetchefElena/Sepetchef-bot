@@ -1,60 +1,86 @@
 import asyncio
+import json
 import logging
 import os
+
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.filters import CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import (
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
     KeyboardButton,
     Message,
     ReplyKeyboardMarkup,
     ReplyKeyboardRemove,
+    WebAppInfo,
 )
 
+logging.basicConfig(level=logging.INFO)
+
 BOT_TOKEN = os.getenv("BOT_TOKEN")
+WEBAPP_URL = os.getenv("WEBAPP_URL", "https://sepetchefelena.github.io/Sepetchef-bot/")
 
 router = Router()
 
 
 class ShoppingFlow(StatesGroup):
-    choosing_store = State()
-    entering_budget = State()
-    entering_pantry = State()
-    choosing_style = State()
+    store = State()
+    budget = State()
+    days = State()
+    persons = State()
+    style = State()
 
 
-def main_menu_keyboard() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text="🛒 Собрать корзину и меню")],
+def build_webapp_inline_kb(url: str = WEBAPP_URL) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
             [
-                KeyboardButton(text="🔄 Аналоги РФ → ТР"),
-                KeyboardButton(text="🎄 Праздники и гости"),
-            ],
-            [KeyboardButton(text="🏠 Что уже есть дома")],
-        ],
-        resize_keyboard=True,
+                InlineKeyboardButton(
+                    text="🛒 Открыть SepetChef",
+                    web_app=WebAppInfo(url=url),
+                )
+            ]
+        ]
     )
 
 
-def stores_keyboard() -> ReplyKeyboardMarkup:
+def build_stores_kb() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text="Migros"), KeyboardButton(text="BİM")],
-            [KeyboardButton(text="ŞOK"), KeyboardButton(text="A101")],
-            [KeyboardButton(text="⬅️ Назад в меню")],
+            [KeyboardButton(text="A101"), KeyboardButton(text="Şok")],
         ],
         resize_keyboard=True,
     )
 
 
-def style_keyboard() -> ReplyKeyboardMarkup:
+def build_days_kb() -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text="3"), KeyboardButton(text="5"), KeyboardButton(text="7")],
+        ],
+        resize_keyboard=True,
+    )
+
+
+def build_persons_kb() -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text="2"), KeyboardButton(text="4"), KeyboardButton(text="6"), KeyboardButton(text="8+")],
+        ],
+        resize_keyboard=True,
+    )
+
+
+def build_styles_kb() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text="Смешанное (ТР + РФ)")],
             [KeyboardButton(text="Привычная домашняя (РФ)")],
             [KeyboardButton(text="Турецкая классика")],
+            [KeyboardButton(text="Праздничный стол (НГ / ДР)")],
         ],
         resize_keyboard=True,
     )
@@ -63,117 +89,106 @@ def style_keyboard() -> ReplyKeyboardMarkup:
 @router.message(CommandStart())
 async def cmd_start(message: Message, state: FSMContext) -> None:
     await state.clear()
+    await state.set_state(ShoppingFlow.store)
     await message.answer(
-        "Привет! Я <b>SepetChef</b> — помогу собрать продуктовую корзину в лирах "
-        "под турецкие магазины, учесть остатки дома и составить меню с КБЖУ.\n\n"
-        "Выберите действие на клавиатуре:",
+        "Привет! Это <b>SepetChef</b> — умная корзина и меню для Турции.\n\n"
+        "Выберите супермаркет или откройте мини-приложение сразу по кнопке ниже:",
         parse_mode="HTML",
-        reply_markup=main_menu_keyboard(),
+        reply_markup=build_stores_kb(),
     )
-
-
-@router.message(F.text == "⬅️ Назад в меню")
-async def back_to_menu(message: Message, state: FSMContext) -> None:
-    await state.clear()
-    await message.answer("Главное меню:", reply_markup=main_menu_keyboard())
-
-
-@router.message(F.text == "🛒 Собрать корзину и меню")
-async def start_shopping(message: Message, state: FSMContext) -> None:
-    await state.set_state(ShoppingFlow.choosing_store)
     await message.answer(
-        "Выберите сеть супермаркетов:",
-        reply_markup=stores_keyboard(),
+        "Быстрый запуск мини-сайта:",
+        reply_markup=build_webapp_inline_kb(),
     )
 
 
-@router.message(ShoppingFlow.choosing_store, F.text.in_({"Migros", "BİM", "ŞOK", "A101"}))
+@router.message(ShoppingFlow.store)
 async def process_store(message: Message, state: FSMContext) -> None:
-    await state.update_data(store=message.text)
-    await state.set_state(ShoppingFlow.entering_budget)
+    store = (message.text or "").strip() or "Migros"
+    await state.update_data(store=store)
+    await state.set_state(ShoppingFlow.budget)
     await message.answer(
-        f"Магазин: <b>{message.text}</b>.\n"
-        "Напишите бюджет в лирах (например: <code>2500</code>) и при желании "
-        "число дней и порций (например: <code>2500 на 4 дня, 2 порции</code>).",
+        f"Магазин: <b>{store}</b>.\nВведите бюджет закупки в лирах (например, <code>2500</code>):",
         parse_mode="HTML",
         reply_markup=ReplyKeyboardRemove(),
     )
 
 
-@router.message(ShoppingFlow.entering_budget)
+@router.message(ShoppingFlow.budget)
 async def process_budget(message: Message, state: FSMContext) -> None:
-    await state.update_data(budget_raw=message.text.strip())
-    await state.set_state(ShoppingFlow.entering_pantry)
+    raw = "".join(ch for ch in (message.text or "") if ch.isdigit())
+    budget = int(raw) if raw else 2500
+    await state.update_data(budget=budget)
+    await state.set_state(ShoppingFlow.days)
     await message.answer(
-        "Что <b>уже есть дома</b> (не включаем в список покупок, но учитываем в рецептах)?\n"
-        "Напишите через запятую или отправьте <code>нет</code>.",
+        f"Бюджет: <b>{budget} ₺</b>.\nНа сколько дней планируем меню?",
         parse_mode="HTML",
+        reply_markup=build_days_kb(),
     )
 
 
-@router.message(ShoppingFlow.entering_pantry)
-async def process_pantry(message: Message, state: FSMContext) -> None:
-    pantry_text = "" if message.text.strip().lower() == "нет" else message.text.strip()
-    await state.update_data(pantry=pantry_text)
-    await state.set_state(ShoppingFlow.choosing_style)
+@router.message(ShoppingFlow.days)
+async def process_days(message: Message, state: FSMContext) -> None:
+    raw = "".join(ch for ch in (message.text or "") if ch.isdigit())
+    days = int(raw) if raw else 5
+    await state.update_data(days=days)
+    await state.set_state(ShoppingFlow.persons)
     await message.answer(
-        "Выберите стиль меню:",
-        reply_markup=style_keyboard(),
+        f"Срок: <b>{days} дн.</b>\nНа сколько персон готовим?",
+        parse_mode="HTML",
+        reply_markup=build_persons_kb(),
     )
 
 
-@router.message(ShoppingFlow.choosing_style)
+@router.message(ShoppingFlow.persons)
+async def process_persons(message: Message, state: FSMContext) -> None:
+    persons = (message.text or "").strip() or "2"
+    await state.update_data(persons=persons)
+    await state.set_state(ShoppingFlow.style)
+    await message.answer(
+        f"Персон: <b>{persons}</b>.\nВыберите стиль кухни:",
+        parse_mode="HTML",
+        reply_markup=build_styles_kb(),
+    )
+
+
+@router.message(ShoppingFlow.style)
 async def process_style(message: Message, state: FSMContext) -> None:
+    style = (message.text or "").strip() or "Смешанное (ТР + РФ)"
+    await state.update_data(style=style)
     data = await state.get_data()
-    style = message.text.strip()
     await state.clear()
 
     summary = (
-        f"✅ Параметры приняты:\n"
-        f"• Сеть: <b>{data.get('store')}</b>\n"
-        f"• Бюджет и период: <b>{data.get('budget_raw')}</b>\n"
-        f"• Уже есть дома: <b>{data.get('pantry') or 'не указано'}</b>\n"
-        f"• Стиль меню: <b>{style}</b>\n\n"
-        "База запущена! Дальше подключим сюда каталог цен и расчёт рецептов с КБЖУ."
+        f"<b>Готово! Настройки для {data.get('store', 'Migros')}</b>\n"
+        f"• Бюджет: <b>{data.get('budget', 2500)} ₺</b>\n"
+        f"• Срок: <b>{data.get('days', 5)} дн.</b> · Персон: <b>{data.get('persons', 2)}</b>\n"
+        f"• Стиль: <b>{style}</b>\n\n"
+        "Нажмите кнопку ниже, чтобы открыть интерактивную корзину, меню и КБЖУ:"
     )
-    await message.answer(summary, parse_mode="HTML", reply_markup=main_menu_keyboard())
+    await message.answer(summary, parse_mode="HTML", reply_markup=ReplyKeyboardRemove())
+    await message.answer("Открыть мини-приложение:", reply_markup=build_webapp_inline_kb())
 
 
-@router.message(F.text == "🔄 Аналоги РФ → ТР")
-async def analogs_info(message: Message) -> None:
-    await message.answer(
-        "<b>Частые замены в турецких магазинах:</b>\n"
-        "• Сметана → <i>Süzme yoğurt</i> или сливки <i>Krema</i>\n"
-        "• Гречка → <i>Karabuğday</i> (лучше слегка прокалить на сухой сковороде)\n"
-        "• Творог для сырников → <i>Tuzsuz lor peyniri</i> (несолёный)\n"
-        "• Слоёное тесто для «Наполеона» → <i>Milföy hamuru</i>\n"
-        "• Солёные огурчики для салатов → <i>Kornişon turşu</i>",
-        parse_mode="HTML",
-    )
-
-
-@router.message(F.text == "🎄 Праздники и гости")
-async def holidays_info(message: Message) -> None:
-    await message.answer(
-        "Праздничный режим собирает сет закупок с разделением на "
-        "<b>«купить заранее»</b> и <b>«купить свежим»</b> с учётом числа гостей.",
-        parse_mode="HTML",
-    )
-
-
-@router.message(F.text == "🏠 Что уже есть дома")
-async def pantry_info(message: Message) -> None:
-    await message.answer(
-        "При сборке корзины бот вычитает продукты, которые уже лежат дома, "
-        "чтобы не тратить бюджет повторно, но задействует их в меню.",
-        parse_mode="HTML",
-    )
+@router.message(F.web_app_data)
+async def process_webapp_data(message: Message) -> None:
+    raw = message.web_app_data.data
+    try:
+        payload = json.loads(raw)
+        store = payload.get("store", "Migros")
+        total = payload.get("total", 0)
+        items = payload.get("items", [])
+        lines = [f"<b>Корзина из SepetChef ({store})</b>", f"Итого: <b>{total} ₺</b>", ""]
+        for it in items[:20]:
+            lines.append(f"• {it.get('name')} ×{it.get('qty')} — {it.get('price')} ₺")
+        await message.answer("\n".join(lines), parse_mode="HTML")
+    except Exception:
+        await message.answer("Данные из мини-приложения получены!")
 
 
 async def main() -> None:
     if not BOT_TOKEN:
-        raise ValueError("Не задан BOT_TOKEN в переменных окружения!")
-    logging.basicConfig(level=logging.INFO)
+        raise RuntimeError("Не задана переменная окружения BOT_TOKEN")
     bot = Bot(token=BOT_TOKEN)
     dp = Dispatcher()
     dp.include_router(router)
