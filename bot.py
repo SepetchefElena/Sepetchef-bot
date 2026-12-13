@@ -82,16 +82,6 @@ def build_main_reply_kb(
     )
 
 
-def build_stores_kb() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text="Migros"), KeyboardButton(text="BİM")],
-            [KeyboardButton(text="A101"), KeyboardButton(text="Şok")],
-        ],
-        resize_keyboard=True,
-    )
-
-
 def build_days_kb() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
@@ -212,7 +202,6 @@ async def process_style(message: Message, state: FSMContext) -> None:
     style = (message.text or "").strip() or "РФ + ТР (микс)"
     await state.update_data(style=style)
     data = await state.get_data()
-    await state.clear()
 
     store = data.get("store", "Migros")
     budget = data.get("budget", 2500)
@@ -240,65 +229,40 @@ async def process_style(message: Message, state: FSMContext) -> None:
 
 
 @router.message(F.web_app_data)
-async def process_webapp_data(message: Message) -> None:
+async def process_webapp_data(message: Message, state: FSMContext) -> None:
     raw = message.web_app_data.data
+    data = await state.get_data()
+    store = data.get("store", "Migros")
+    budget = data.get("budget", 2500)
+    days = data.get("days", 5)
+    persons = str(data.get("persons", "2"))
+    style = data.get("style", "РФ + ТР (микс)")
+
     try:
         payload = json.loads(raw)
+        products = payload.get("products")
+        if not isinstance(products, list):
+            products = payload.get("items", [])
 
-        store_raw = str(payload.get("store", "Migros"))
-        budget_num = int(payload.get("budget", 2500) or 2500)
-        total_num = int(payload.get("total", 0) or 0)
-        balance_num = int(
-            payload.get("balance")
-            if payload.get("balance") is not None
-            else (budget_num - total_num)
-        )
-        days_num = int(payload.get("days", 5) or 5)
-        persons_raw = str(payload.get("persons", 2))
-        cuisine_raw = str(payload.get("cuisine") or payload.get("style") or "РФ + ТР (микс)")
-        diet_raw = str(payload.get("diet", "balance"))
-        kcal_num = int(payload.get("kcal", 1980) or 1980)
-        bju_list = payload.get("bju") or [0, 0, 0]
-        p_g = int(bju_list[0] if len(bju_list) > 0 else 0)
-        f_g = int(bju_list[1] if len(bju_list) > 1 else 0)
-        c_g = int(bju_list[2] if len(bju_list) > 2 else 0)
-        note_raw = str(payload.get("note") or "").strip()
+        lines = ["<b>Список продуктов:</b>"]
+        total_sum = 0
 
-        diet_labels = {
-            "balance": "Баланс",
-            "protein": "Высокий белок",
-            "light": "Лёгкий",
-            "meatless": "Без мяса",
-        }
-        diet_text = diet_labels.get(diet_raw, diet_raw)
+        for it in products[:60]:
+            if not isinstance(it, dict):
+                continue
+            name = html.escape(str(it.get("name", "")).strip())
+            if not name:
+                continue
+            qty = max(1, int(it.get("qty", 1) or 1))
+            unit_price = max(0, int(it.get("price", 0) or 0))
+            line_sum = unit_price * qty
+            total_sum += line_sum
+            lines.append(f"• {name} — {unit_price} ₺ × {qty} шт. ({line_sum} ₺)")
 
-        if balance_num >= 0:
-            balance_line = f"⚖️ Баланс: остаток <b>{balance_num} ₺</b>"
+        if len(lines) == 1:
+            lines.append("Список пуст.")
         else:
-            balance_line = f"⚠️ Баланс: перерасход <b>{abs(balance_num)} ₺</b>"
-
-        items = payload.get("items", [])
-
-        lines = [
-            f"<b>🛒 {html.escape(store_raw)} · {days_num} дн. · {html.escape(persons_raw)} чел.</b>",
-            f"🍽 {html.escape(cuisine_raw)} · {html.escape(diet_text)}",
-            f"💰 Бюджет: <b>{budget_num} ₺</b> · Итого: <b>{total_num} ₺</b>",
-            balance_line,
-            f"🎯 КБЖУ: <b>{kcal_num} ккал</b> (Б {p_g}г · Ж {f_g}г · У {c_g}г)",
-        ]
-
-        if note_raw:
-            lines.append(f"📝 Заметка: <i>{html.escape(note_raw)}</i>")
-
-        lines.append("")
-        lines.append("<b>Список покупок:</b>")
-
-        for it in items[:40]:
-            name = html.escape(str(it.get("name", "")))
-            qty = int(it.get("qty", 1) or 1)
-            unit_price = int(it.get("price", 0) or 0)
-            line_sum = int(it.get("sum", unit_price * qty) or 0)
-            lines.append(f"☐ {name} ×{qty} — {line_sum} ₺")
+            lines.append(f"\n<b>Итого: {total_sum} ₺</b>")
 
         text = "\n".join(lines)[:4096]
 
@@ -306,18 +270,24 @@ async def process_webapp_data(message: Message) -> None:
             text,
             parse_mode="HTML",
             reply_markup=build_main_reply_kb(
-                store=store_raw,
-                budget=budget_num,
-                days=days_num,
-                persons=persons_raw,
-                style=cuisine_raw,
+                store=store,
+                budget=budget,
+                days=days,
+                persons=persons,
+                style=style,
             ),
         )
     except Exception as exc:
         logging.exception("Ошибка обработки web_app_data: %s", exc)
         await message.answer(
             "Данные из мини-приложения получены!",
-            reply_markup=build_main_reply_kb(),
+            reply_markup=build_main_reply_kb(
+                store=store,
+                budget=budget,
+                days=days,
+                persons=persons,
+                style=style,
+            ),
         )
 
 
