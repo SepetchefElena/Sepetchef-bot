@@ -1096,41 +1096,16 @@
       return unescape(encodeURIComponent(String(str ?? ""))).length;
     }
 
-    function buildPayload() {
-      const compactItems = getSelectedItems().map((item) => ({
-        id: item.id,
-        name: getItemDisplayName(item).slice(0, 34),
-        qty: item.qty,
-        price: getUnitPrice(item)
-      }));
-
-      const payload = {
-        app: "SepetChef",
-        v: 2,
-        store: state.store,
-        budget: state.budget,
-        total: getTotalSpent(),
-        days: state.days,
-        persons: state.persons,
-        cuisine: state.cuisine,
-        diet: state.diet,
-        kcal: state.kcal,
-        bju: [state.pGrams, state.fGrams, state.cGrams],
-        items: compactItems
-      };
-
-      let json = JSON.stringify(payload);
-      while (utf8Bytes(json) > MAX_BYTES && payload.items.length > 0) {
-        payload.items.pop();
-        json = JSON.stringify(payload);
-      }
-      return { payload, json, bytes: utf8Bytes(json) };
-    }
-
     function adaptMealForDiet(meal, slot) {
       if (state.diet !== "meatless") return meal;
       const lower = meal.dish.toLowerCase();
-      if (lower.includes("курин") || lower.includes("говяд") || lower.includes("tavuk") || lower.includes("et sote") || lower.includes("птиц")) {
+      if (
+        lower.includes("курин") ||
+        lower.includes("говяд") ||
+        lower.includes("tavuk") ||
+        lower.includes("et sote") ||
+        lower.includes("птиц")
+      ) {
         if (slot === "lunch") {
           return {
             dish: "Гарнир с сыром, овощами и зеленью (без мяса)",
@@ -1143,6 +1118,67 @@
         };
       }
       return meal;
+    }
+
+    function getMiniRecipeForCurrentState() {
+      const templates = DAY_MENUS[state.cuisine] || DAY_MENUS["РФ + ТР (микс)"];
+      const dayNum = Math.min(Math.max(1, Number(state.days) || 1), templates.length);
+      const tpl = templates[(dayNum - 1) % templates.length] || templates[0];
+
+      const pickedSlot =
+        state.diet === "meatless"
+          ? adaptMealForDiet(tpl.lunch, "lunch")
+          : tpl.lunch || tpl.dinner || tpl.breakfast;
+
+      return {
+        day: dayNum,
+        dish: String(pickedSlot.dish || "").slice(0, 70),
+        recipe: String(pickedSlot.recipe || "").slice(0, 160)
+      };
+    }
+
+    function buildPayload() {
+      const mini = getMiniRecipeForCurrentState();
+      const compactItems = getSelectedItems().map((item) => {
+        const unit = getUnitPrice(item);
+        return {
+          name: getItemDisplayName(item).slice(0, 32),
+          qty: item.qty,
+          price: unit,
+          sum: unit * item.qty
+        };
+      });
+
+      const payload = {
+        app: "SepetChef",
+        v: 3,
+        cardTitle: `SepetChef · ${state.store} · ${state.days} дн. · ${state.persons} чел.`,
+        store: state.store,
+        budget: state.budget,
+        total: getTotalSpent(),
+        days: state.days,
+        persons: state.persons,
+        cuisine: state.cuisine,
+        diet: state.diet,
+        kcal: state.kcal,
+        bju: [state.pGrams, state.fGrams, state.cGrams],
+        miniRecipe: mini,
+        items: compactItems
+      };
+
+      let json = JSON.stringify(payload);
+
+      while (utf8Bytes(json) > MAX_BYTES && payload.miniRecipe.recipe.length > 20) {
+        payload.miniRecipe.recipe = payload.miniRecipe.recipe.slice(0, -15).trimEnd() + "…";
+        json = JSON.stringify(payload);
+      }
+
+      while (utf8Bytes(json) > MAX_BYTES && payload.items.length > 0) {
+        payload.items.pop();
+        json = JSON.stringify(payload);
+      }
+
+      return { payload, json, bytes: utf8Bytes(json) };
     }
 
     function renderDynamicSection() {
@@ -1472,7 +1508,12 @@
       if (tg && typeof tg.sendData === "function" && tg.initData) {
         tg.sendData(info.json);
       } else {
-        alert(`Пакет готов (${info.bytes}/${MAX_BYTES} байт). Внутри Telegram он уйдёт в чат бота.`);
+        const previewText =
+          `${info.payload.cardTitle}\n` +
+          `Бюджет: ${info.payload.budget} ₺ · Итого: ${info.payload.total} ₺\n` +
+          `Рецептик (день ${info.payload.miniRecipe.day}): ${info.payload.miniRecipe.dish} — ${info.payload.miniRecipe.recipe}\n` +
+          `Позиций: ${info.payload.items.length} (${info.bytes}/${MAX_BYTES} байт)`;
+        alert(previewText);
       }
     });
 
