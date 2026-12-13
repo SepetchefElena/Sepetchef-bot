@@ -1309,16 +1309,15 @@
         total: getBasketTotal(),
         items: state.basket.map((i) => ({ name: i.name, qty: i.qty, price: getUnitPrice(i) * i.qty }))
       };
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
-        window.Telegram.WebApp.sendData(JSON.stringify(payload));
-      } else {
-        alert("Список сформирован для " + state.store + " (" + formatTry(payload.total) + "). После публикации на GitHub Pages и запуска в Telegram кнопка отправит данные боту.");
-      }
-    }
-
-    function renderAll() {
-      populateCatalogSelect();
-      renderSummary();
+   if (
+  window.Telegram &&
+  window.Telegram.WebApp &&
+  typeof window.Telegram.WebApp.sendData === "function"
+) {
+  window.Telegram.WebApp.sendData(JSON.stringify(payload));
+} else {
+  alert("Список сформирован для " + state.store);
+}
       renderBasket();
       renderMenuPreview();
       renderHoliday();
