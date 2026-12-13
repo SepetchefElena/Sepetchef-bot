@@ -261,6 +261,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .kbju-title {
@@ -467,18 +468,56 @@
 
     .line-price { font-size: 14px; font-weight: 800; }
 
-    .recipe-item {
-      padding: 11px;
-      border-radius: 14px;
-      background: #faf5ee;
+    .day-block {
       border: 1px solid var(--line);
-      margin-bottom: 10px;
+      background: #faf5ee;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
     }
 
-    .recipe-item:last-child { margin-bottom: 0; }
-    .recipe-name { font-size: 14px; font-weight: 800; }
-    .recipe-meta { font-size: 12px; color: var(--accent); font-weight: 700; margin: 2px 0 5px; }
-    .recipe-text { font-size: 12.5px; color: var(--muted); }
+    .day-block:last-child { margin-bottom: 0; }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--accent-2);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .meal-row {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .meal-row:last-child { margin-bottom: 0; }
+
+    .meal-slot {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .meal-dish {
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .meal-recipe {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
 
     .bottom-bar {
       position: fixed;
@@ -575,6 +614,7 @@
         <option value="РФ + ТР (микс)" selected>РФ + ТР (микс)</option>
         <option value="Русская домашняя (РФ)">Русская домашняя (РФ)</option>
         <option value="Турецкая кухня (ТР)">Турецкая кухня (ТР)</option>
+        <option value="Праздничный стол">Праздничный стол</option>
       </select>
 
       <div class="lbl mt">РАЦИОН / ОГРАНИЧЕНИЯ</div>
@@ -582,6 +622,7 @@
         <option value="balance" selected>Баланс (стандарт)</option>
         <option value="protein">Высокий белок</option>
         <option value="light">Лёгкий / дефицит</option>
+        <option value="meatless">Без мяса</option>
       </select>
       <div class="info-banner" id="dietNote">
         Сбалансированный рацион: белки, жиры и углеводы в привычной пропорции.
@@ -715,10 +756,16 @@
         pPct: 30,
         fPct: 25,
         cPct: 45
+      },
+      meatless: {
+        note: "Рацион без мяса и птицы: акцент на яйца, сыр, бобовые/крупы и овощи.",
+        kcal: 1850,
+        pPct: 22,
+        fPct: 30,
+        cPct: 48
       }
     };
 
-    // Базовые товары турецкого рынка + аналоги по магазинам и стилю кухни
     const PRODUCTS_DB = [
       {
         id: "tavuk_gogus",
@@ -727,11 +774,12 @@
         basePrice: 269,
         defaultQty: 1,
         checked: true,
-        cuisine: "all",
+        isMeat: true,
         names: {
           "РФ + ТР (микс)": "Tavuk Göğsü (Филе куриной грудки)",
           "Русская домашняя (РФ)": "Куриное филе грудки (Tavuk Göğsü)",
-          "Турецкая кухня (ТР)": "Tavuk Göğsü (Куриная грудка)"
+          "Турецкая кухня (ТР)": "Tavuk Göğsü (Куриная грудка)",
+          "Праздничный стол": "Филе птицы для запекания / рулета"
         },
         altByStore: {
           Migros: "Аналог: Banvit / Şenpiliç Göğüs",
@@ -748,11 +796,12 @@
         basePrice: 580,
         defaultQty: 1,
         checked: true,
-        cuisine: "all",
+        isMeat: true,
         names: {
           "РФ + ТР (микс)": "Dana Kuşbaşı (Говядина кусочками)",
           "Русская домашняя (РФ)": "Говядина для тушения (Dana Kuşbaşı)",
-          "Турецкая кухня (ТР)": "Dana Kuşbaşı (Кусочки говядины)"
+          "Турецкая кухня (ТР)": "Dana Kuşbaşı (Кусочки говядины)",
+          "Праздничный стол": "Отборная говядина Dana Kuşbaşı / Antrikot"
         },
         altByStore: {
           Migros: "Аналог: Dana Sotelik / Kıyma",
@@ -769,11 +818,12 @@
         basePrice: 105,
         defaultQty: 1,
         checked: true,
-        cuisine: "all",
+        isMeat: false,
         names: {
           "РФ + ТР (микс)": "Yumurta (Яйца 15 шт.)",
           "Русская домашняя (РФ)": "Яйца куриные 15 шт. (Yumurta)",
-          "Турецкая кухня (ТР)": "Gezen / Kafes Yumurta 15'li"
+          "Турецкая кухня (ТР)": "Gezen / Kafes Yumurta 15'li",
+          "Праздничный стол": "Яйца 15 шт. (для салатов и закусок)"
         },
         altByStore: {
           Migros: "Аналог: Migros Yumurta 15'li",
@@ -790,11 +840,12 @@
         basePrice: 320,
         defaultQty: 1,
         checked: true,
-        cuisine: "all",
+        isMeat: false,
         names: {
           "РФ + ТР (микс)": "Somon / Levrek Fileto (Рыба)",
           "Русская домашняя (РФ)": "Филе рыбы / лосось (Somon / Levrek)",
-          "Турецкая кухня (ТР)": "Levrek / Somon Fileto"
+          "Турецкая кухня (ТР)": "Levrek / Somon Fileto",
+          "Праздничный стол": "Стейк/филе лосося или сибаса (Somon / Levrek)"
         },
         altByStore: {
           Migros: "Аналог: Levrek или Hamsi (по сезону)",
@@ -811,11 +862,12 @@
         basePrice: 165,
         defaultQty: 1,
         checked: true,
-        cuisine: "all",
+        isMeat: false,
         names: {
           "РФ + ТР (микс)": "Beyaz Peynir (Белый сыр / брынза)",
           "Русская домашняя (РФ)": "Сыр рассольный / творожный аналог",
-          "Турецкая кухня (ТР)": "Süzme / Beyaz Peynir"
+          "Турецкая кухня (ТР)": "Süzme / Beyaz Peynir",
+          "Праздничный стол": "Сырная тарелка: Beyaz Peynir / Kaşar"
         },
         altByStore: {
           Migros: "Аналог: Sütaş / İçim Beyaz Peynir",
@@ -832,11 +884,12 @@
         basePrice: 78,
         defaultQty: 1,
         checked: true,
-        cuisine: "all",
+        isMeat: false,
         names: {
           "РФ + ТР (микс)": "Pirinç / Bulgur (Рис или булгур)",
           "Русская домашняя (РФ)": "Рис / гречка (аналог Pirinç)",
-          "Турецкая кухня (ТР)": "Osmancık Pirinç / Pilavlık Bulgur"
+          "Турецкая кухня (ТР)": "Osmancık Pirinç / Pilavlık Bulgur",
+          "Праздничный стол": "Рис басмоти / Османчик для праздничного гарнира"
         },
         altByStore: {
           Migros: "Аналог: Yayla / Migros Pirinç",
@@ -853,11 +906,12 @@
         basePrice: 92,
         defaultQty: 1,
         checked: true,
-        cuisine: "all",
+        isMeat: false,
         names: {
           "РФ + ТР (микс)": "Domates & Salatalık (Томаты и огурцы)",
           "Русская домашняя (РФ)": "Помидоры и огурцы на салат",
-          "Турецкая кухня (ТР)": "Domates, Salatalık ve Biber"
+          "Турецкая кухня (ТР)": "Domates, Salatalık ve Biber",
+          "Праздничный стол": "Свежие томаты, огурцы и зелень к столу"
         },
         altByStore: {
           Migros: "Аналог: Salkım Domates & Çengelköy",
@@ -874,11 +928,12 @@
         basePrice: 285,
         defaultQty: 1,
         checked: true,
-        cuisine: "all",
+        isMeat: false,
         names: {
           "РФ + ТР (микс)": "Zeytinyağı / Ayçiçek (Масло)",
           "Русская домашняя (РФ)": "Подсолнечное / оливковое масло",
-          "Турецкая кухня (ТР)": "Sızma Zeytinyağı"
+          "Турецкая кухня (ТР)": "Sızma Zeytinyağı",
+          "Праздничный стол": "Оливковое масло для заправок и горячего"
         },
         altByStore: {
           Migros: "Аналог: Komili / Tariş / Migros Yağ",
@@ -890,46 +945,73 @@
       }
     ];
 
-    const RECIPES_BY_CUISINE = {
+    const DAY_MENUS = {
       "РФ + ТР (микс)": [
         {
-          title: "Куриное филе с рисом и турецким салатом",
-          meta: "25 мин · Универсальный обед/ужин",
-          text: "Обжарь куриное филе с луком и специями, подай с рассыпчатым рисом и свежими томатами/огурцами."
+          breakfast: { dish: "Омлет с Beyaz Peynir и зеленью", recipe: "Взбей яйца с щепоткой соли, добавь кусочки сыра и жарь на слабом огне под крышкой 6–7 мин." },
+          lunch: { dish: "Куриное филе с рисом и салатом", recipe: "Обжарь филе с луком и специями 12 мин, свари рис и нарежь салат из томатов и огурцов с маслом." },
+          dinner: { dish: "Говядина тушёная с овощами", recipe: "Потуши кусочки говядины с томатами, луком и зеленью 35–40 мин до мягкости." }
         },
         {
-          title: "Омлет с белым сыром и зеленью",
-          meta: "10 мин · Завтрак",
-          text: "Взбей яйца, добавь кусочки Beyaz Peynir и зелень — быстро и сытно."
+          breakfast: { dish: "Яйца всмятку / пашот с томатами и сыром", recipe: "Отвари яйца 5–6 мин, подай с ломтиками белого сыра и свежими овощами." },
+          lunch: { dish: "Пилав / рис с овощами и зеленью", recipe: "Прогрей отварной рис с оливковым маслом, томатами и свежей зеленью." },
+          dinner: { dish: "Рыба (Somon / Levrek) с гарниром", recipe: "Запеки или обжарь рыбу 8–10 мин с каждой стороны, подай с овощным салатом." }
         },
         {
-          title: "Говядина тушёная с овощами и гарниром",
-          meta: "45 мин · Основное блюдо",
-          text: "Протуши Dana Kuşbaşı с томатами, луком и специями до мягкости."
+          breakfast: { dish: "Сырно-овощной завтрак с яйцами", recipe: "Смешай нарезанные томаты, огурцы и сыр, добавь варёные яйца и каплю масла." },
+          lunch: { dish: "Тушёная говядина с рисом/булгуром", recipe: "Соедини тушёную говядину с горячим гарниром и свежим салатом." },
+          dinner: { dish: "Куриное филе в лёгком овощном соусе", recipe: "Потуши кусочки курицы с томатами и специями 15 мин, подай с зеленью." }
         }
       ],
       "Русская домашняя (РФ)": [
         {
-          title: "Домашний гуляш из говядины с гарниром",
-          meta: "40 мин · Классика РФ",
-          text: "Кусочки говядины тушатся в томатно-луковом соусе до нежности."
+          breakfast: { dish: "Яичница с помидорами и зеленью", recipe: "Обжарь нарезанные томаты 3 мин, влей яйца и готовь до желаемой консистенции." },
+          lunch: { dish: "Домашний гуляш из говядины с гарниром", recipe: "Туши кусочки говядины с луком и томатами на медленном огне 40 мин, подай с гарниром." },
+          dinner: { dish: "Куриное филе на сковороде с салатом", recipe: "Обжарь кусочки курицы до румяности, подай со свежими огурцами, томатами и маслом." }
         },
         {
-          title: "Куриные кусочки на сковороде с гарниром",
-          meta: "20 мин · Быстрый ужин",
-          text: "Нежное куриное филе с гарниром и свежим овощным салатом."
+          breakfast: { dish: "Варёные яйца с сыром и овощами", recipe: "Свари яйца вкрутую 8–9 мин, подай с сыром и свежим салатом." },
+          lunch: { dish: "Рыбное филе с рассыпчатым гарниром", recipe: "Приготовь рыбу на сковороде или в духовке 15 мин, дополни гарниром." },
+          dinner: { dish: "Лёгкий салат с яйцом и зеленью", recipe: "Нарежь томаты, огурцы, яйца и зелень, заправь растительным маслом." }
+        },
+        {
+          breakfast: { dish: "Омлет домашний с сыром", recipe: "Взбей яйца, добавь тёртый/раскрошенный сыр и обжарь до готовности." },
+          lunch: { dish: "Куриное филе с гарниром и овощами", recipe: "Потуши филе с овощами 15 мин и подай с гарниром." },
+          dinner: { dish: "Говядина с овощами в собственном соку", recipe: "Томи говядину под крышкой до мягкости, подай с зеленью." }
         }
       ],
       "Турецкая кухня (ТР)": [
         {
-          title: "Tavuk Sote с pilav и çoban salata",
-          meta: "25 мин · Турецкая классика",
-          text: "Курица соте с перцем и томатами, гарнир из риса/булгура и салат."
+          breakfast: { dish: "Kahvaltı tabağı: Beyaz Peynir, yumurta, domates, salatalık", recipe: "Выложи на тарелку белый сыр, отварные или жареные яйца, нарезанные томаты, огурцы и зелень с оливковым маслом." },
+          lunch: { dish: "Tavuk Sote с pilav", recipe: "Обжарь кусочки курицы с томатами и специями, подай с рассыпчатым рисом." },
+          dinner: { dish: "Et Sote (говядина соте) и çoban salata", recipe: "Потуши кусочки говядины до мягкости и подай с мелко нарезанным овощным салатом." }
         },
         {
-          title: "Peynirli Yumurta (яичница с сыром)",
-          meta: "10 мин · Турецкий завтрак",
-          text: "Тёплый завтрак с белым сыром и свежими овощами."
+          breakfast: { dish: "Peynirli Yumurta (яичница с сыром)", recipe: "Растопи немного масла, добавь белый сыр и влей яйца, перемешай до нежной текстуры." },
+          lunch: { dish: "Balık (Levrek / Somon) с зелёным салатом", recipe: "Обжарь или запеки рыбу, подай с дольками лимона и свежим салатом." },
+          dinner: { dish: "Pilav и закуски из овощей и сыра", recipe: "Подай горячий рис с сырной и овощной нарезкой." }
+        },
+        {
+          breakfast: { dish: "Яйца с зеленью и оливковым маслом", recipe: "Приготовь яйца на сковороде с зеленью и свежими томатами." },
+          lunch: { dish: "Тушёная говядина с гарниром", recipe: "Протуши говядину до мягкости и подай с гарниром и салатом." },
+          dinner: { dish: "Куриное филе с овощами", recipe: "Быстро обжарь куриное филе с томатами и подай с зеленью." }
+        }
+      ],
+      "Праздничный стол": [
+        {
+          breakfast: { dish: "Праздничный завтрак: яйца, сыр и свежие овощи", recipe: "Красиво оформи подачу сыра, яиц, зелени и свежих овощей." },
+          lunch: { dish: "Рыба (Somon / Levrek) в праздничной подаче", recipe: "Запеки рыбу с зеленью и маслом, подай с ярким овощным салатом." },
+          dinner: { dish: "Праздничное горячее: говядина или птица с гарниром", recipe: "Приготовь мясо/птицу до мягкости с ароматным гарниром и свежей зеленью." }
+        },
+        {
+          breakfast: { dish: "Лёгкий праздничный завтрак с сыром и томатами", recipe: "Подай томаты, огурцы, сыр и яйца с зеленью." },
+          lunch: { dish: "Гарнир с пряностями и свежие закуски", recipe: "Приготовь рассыпчатый гарнир и свежий салат с оливковым маслом." },
+          dinner: { dish: "Горячее блюдо к столу + овощная нарезка", recipe: "Соедини горячее блюдо с яркой нарезкой овощей и зелени." }
+        },
+        {
+          breakfast: { dish: "Омлет с сыром и зеленью", recipe: "Приготовь пышный омлет с сыром и подай со свежими овощами." },
+          lunch: { dish: "Праздничный гарнир с рыбой или мясом", recipe: "Подай основное блюдо с гарниром и зеленью." },
+          dinner: { dish: "Финальный ужин из выбранных продуктов", recipe: "Используй оставшиеся продукты из корзины для лёгкого завершения меню." }
         }
       ]
     };
@@ -999,6 +1081,12 @@
       state.fPct = cfg.fPct;
       state.cPct = cfg.cPct;
       syncMacrosFromKcalAndPct();
+
+      if (dietKey === "meatless") {
+        state.items.forEach((item) => {
+          if (item.isMeat) item.checked = false;
+        });
+      }
     }
 
     function utf8Bytes(str) {
@@ -1039,22 +1127,67 @@
       return { payload, json, bytes: utf8Bytes(json) };
     }
 
+    function adaptMealForDiet(meal, slot) {
+      if (state.diet !== "meatless") return meal;
+      const lower = meal.dish.toLowerCase();
+      if (lower.includes("курин") || lower.includes("говяд") || lower.includes("tavuk") || lower.includes("et sote") || lower.includes("птиц")) {
+        if (slot === "lunch") {
+          return {
+            dish: "Гарнир с сыром, овощами и зеленью (без мяса)",
+            recipe: "Приготовь гарнир и подай с Beyaz Peynir, томатами, огурцами и зеленью."
+          };
+        }
+        return {
+          dish: "Овощное блюдо с яйцами и белым сыром (без мяса)",
+          recipe: "Потуши овощи с маслом и специями, добавь яйца или сыр для сытности."
+        };
+      }
+      return meal;
+    }
+
     function renderDynamicSection() {
       const host = document.getElementById("dynamicSection");
       if (!host) return;
 
       if (state.view === "recipes") {
-        const list = RECIPES_BY_CUISINE[state.cuisine] || RECIPES_BY_CUISINE["РФ + ТР (микс)"];
+        const templates = DAY_MENUS[state.cuisine] || DAY_MENUS["РФ + ТР (микс)"];
+        const daysHtml = [];
+
+        for (let d = 1; d <= state.days; d++) {
+          const tpl = templates[(d - 1) % templates.length];
+          const bMeal = adaptMealForDiet(tpl.breakfast, "breakfast");
+          const lMeal = adaptMealForDiet(tpl.lunch, "lunch");
+          const dMeal = adaptMealForDiet(tpl.dinner, "dinner");
+
+          daysHtml.push(`
+            <div class="day-block">
+              <div class="day-header">
+                <span>День ${d} из ${state.days}</span>
+                <span>${state.kcal} ккал</span>
+              </div>
+              <div class="meal-row">
+                <div class="meal-slot">Завтрак</div>
+                <div class="meal-dish">${bMeal.dish}</div>
+                <div class="meal-recipe">${bMeal.recipe}</div>
+              </div>
+              <div class="meal-row">
+                <div class="meal-slot">Обед</div>
+                <div class="meal-dish">${lMeal.dish}</div>
+                <div class="meal-recipe">${lMeal.recipe}</div>
+              </div>
+              <div class="meal-row">
+                <div class="meal-slot">Ужин</div>
+                <div class="meal-dish">${dMeal.dish}</div>
+                <div class="meal-recipe">${dMeal.recipe}</div>
+              </div>
+            </div>
+          `);
+        }
+
         host.innerHTML = `
           <div class="card">
-            <div class="lbl">МЕНЮ И РЕЦЕПТЫ · ${state.cuisine}</div>
-            ${list.map((r) => `
-              <div class="recipe-item">
-                <div class="recipe-name">${r.title}</div>
-                <div class="recipe-meta">${r.meta}</div>
-                <div class="recipe-text">${r.text}</div>
-              </div>
-            `).join("")}
+            <div class="lbl">МЕНЮ ПО ДНЯМ И РЕЦЕПТЫ · ${state.days} ДН. · ${state.cuisine}</div>
+            ${daysHtml.join("")}
           </div>
         `;
         return;
