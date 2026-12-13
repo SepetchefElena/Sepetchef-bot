@@ -244,35 +244,68 @@ async def process_webapp_data(message: Message) -> None:
     raw = message.web_app_data.data
     try:
         payload = json.loads(raw)
-        store = html.escape(str(payload.get("store", "Migros")))
-        total = html.escape(str(payload.get("total", 0)))
-        budget = html.escape(str(payload.get("budget", 0)))
-        days = html.escape(str(payload.get("days", 5)))
-        persons = html.escape(str(payload.get("persons", 2)))
+
+        store_raw = str(payload.get("store", "Migros"))
+        budget_num = int(payload.get("budget", 2500) or 2500)
+        total_num = int(payload.get("total", 0) or 0)
+        days_num = int(payload.get("days", 5) or 5)
+        persons_raw = str(payload.get("persons", 2))
+        cuisine_raw = str(payload.get("cuisine") or payload.get("style") or "РФ + ТР (микс)")
+        diet_raw = str(payload.get("diet", "balance"))
+        kcal_num = int(payload.get("kcal", 1980) or 1980)
+
+        card_title = str(
+            payload.get("cardTitle")
+            or f"SepetChef · {store_raw} · {days_num} дн. · {persons_raw} чел."
+        )
+        mini = payload.get("miniRecipe") or {}
+        mini_day = html.escape(str(mini.get("day", days_num)))
+        mini_dish = html.escape(str(mini.get("dish", "")).strip())
+        mini_recipe = html.escape(str(mini.get("recipe", "")).strip())
+
+        diet_labels = {
+            "balance": "Баланс",
+            "protein": "Высокий белок",
+            "light": "Лёгкий",
+            "meatless": "Без мяса",
+        }
+        diet_text = diet_labels.get(diet_raw, diet_raw)
+
         items = payload.get("items", [])
 
         lines = [
-            f"<b>Корзина из SepetChef ({store})</b>",
-            f"На {days} дн. · {persons} персон · Бюджет: {budget} ₺",
-            f"Итого: <b>{total} ₺</b>",
-            "",
+            f"<b>🧾 {html.escape(card_title)}</b>",
+            f"🍽 {html.escape(cuisine_raw)} · {html.escape(diet_text)} · {kcal_num} ккал/сут",
+            f"💰 Бюджет: <b>{budget_num} ₺</b> · Итого: <b>{total_num} ₺</b>",
         ]
+
+        if mini_dish or mini_recipe:
+            lines.append("")
+            lines.append(f"🍳 <b>Рецептик (день {mini_day}):</b> {mini_dish}")
+            if mini_recipe:
+                lines.append(f"<i>{mini_recipe}</i>")
+
+        lines.append("")
+        lines.append("🛒 <b>Что купить:</b>")
+
         for it in items[:30]:
             name = html.escape(str(it.get("name", "")))
-            qty = html.escape(str(it.get("qty", 1)))
-            price = html.escape(str(it.get("price", 0)))
-            mark = "☑" if it.get("checked") else "☐"
-            lines.append(f"{mark} {name} ×{qty} — {price} ₺")
+            qty = int(it.get("qty", 1) or 1)
+            unit_price = int(it.get("price", 0) or 0)
+            line_sum = int(it.get("sum", unit_price * qty) or 0)
+            lines.append(f"☐ {name} ×{qty} — {line_sum} ₺")
+
+        text = "\n".join(lines)[:4096]
 
         await message.answer(
-            "\n".join(lines),
+            text,
             parse_mode="HTML",
             reply_markup=build_main_reply_kb(
-                store=str(payload.get("store", "Migros")),
-                budget=int(payload.get("budget", 2500) or 2500),
-                days=int(payload.get("days", 5) or 5),
-                persons=str(payload.get("persons", 2)),
-                style=str(payload.get("style", "Смешанное (ТР + РФ)")),
+                store=store_raw,
+                budget=budget_num,
+                days=days_num,
+                persons=persons_raw,
+                style=cuisine_raw,
             ),
         )
     except Exception as exc:
