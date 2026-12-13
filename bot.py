@@ -1,19 +1,18 @@
 import asyncio
+import html
 import json
 import logging
 import os
+from urllib.parse import urlencode
 
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.filters import CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import (
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
     KeyboardButton,
     Message,
     ReplyKeyboardMarkup,
-    ReplyKeyboardRemove,
     WebAppInfo,
 )
 
@@ -33,16 +32,53 @@ class ShoppingFlow(StatesGroup):
     style = State()
 
 
-def build_webapp_inline_kb(url: str = WEBAPP_URL) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
+def build_webapp_url(
+    store: str = "Migros",
+    budget: int = 2500,
+    days: int = 5,
+    persons: str = "2",
+    style: str = "Смешанное (ТР + РФ)",
+) -> str:
+    base = WEBAPP_URL.split("?")[0]
+    query = urlencode(
+        {
+            "store": store,
+            "budget": budget,
+            "days": days,
+            "persons": persons,
+            "style": style,
+        }
+    )
+    return f"{base}?{query}"
+
+
+def build_main_reply_kb(
+    store: str = "Migros",
+    budget: int = 2500,
+    days: int = 5,
+    persons: str = "2",
+    style: str = "Смешанное (ТР + РФ)",
+) -> ReplyKeyboardMarkup:
+    webapp_link = build_webapp_url(
+        store=store,
+        budget=budget,
+        days=days,
+        persons=persons,
+        style=style,
+    )
+    return ReplyKeyboardMarkup(
+        keyboard=[
             [
-                InlineKeyboardButton(
-                    text="🛒 Открыть SepetChef",
-                    web_app=WebAppInfo(url=url),
+                KeyboardButton(
+                    text="🛒 Собрать корзину и меню",
+                    web_app=WebAppInfo(url=webapp_link),
                 )
-            ]
-        ]
+            ],
+            [
+                KeyboardButton(text="🔄 Настроить параметры заново"),
+            ],
+        ],
+        resize_keyboard=True,
     )
 
 
@@ -68,7 +104,12 @@ def build_days_kb() -> ReplyKeyboardMarkup:
 def build_persons_kb() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
-            [KeyboardButton(text="2"), KeyboardButton(text="4"), KeyboardButton(text="6"), KeyboardButton(text="8+")],
+            [
+                KeyboardButton(text="2"),
+                KeyboardButton(text="4"),
+                KeyboardButton(text="6"),
+                KeyboardButton(text="8+"),
+            ],
         ],
         resize_keyboard=True,
     )
@@ -87,30 +128,42 @@ def build_styles_kb() -> ReplyKeyboardMarkup:
 
 
 @router.message(CommandStart())
+@router.message(F.text == "🔄 Настроить параметры заново")
 async def cmd_start(message: Message, state: FSMContext) -> None:
     await state.clear()
     await state.set_state(ShoppingFlow.store)
     await message.answer(
         "Привет! Это <b>SepetChef</b> — умная корзина и меню для Турции.\n\n"
-        "Выберите супермаркет или откройте мини-приложение сразу по кнопке ниже:",
+        "Выберите супермаркет или сразу нажмите <b>«🛒 Собрать корзину и меню»</b> внизу:",
         parse_mode="HTML",
-        reply_markup=build_stores_kb(),
-    )
-    await message.answer(
-        "Быстрый запуск мини-сайта:",
-        reply_markup=build_webapp_inline_kb(),
+        reply_markup=ReplyKeyboardMarkup(
+            keyboard=[
+                [
+                    KeyboardButton(
+                        text="🛒 Собрать корзину и меню",
+                        web_app=WebAppInfo(url=build_webapp_url()),
+                    )
+                ],
+                [KeyboardButton(text="Migros"), KeyboardButton(text="BİM")],
+                [KeyboardButton(text="A101"), KeyboardButton(text="Şok")],
+            ],
+            resize_keyboard=True,
+        ),
     )
 
 
 @router.message(ShoppingFlow.store)
 async def process_store(message: Message, state: FSMContext) -> None:
     store = (message.text or "").strip() or "Migros"
+    if store not in {"Migros", "BİM", "A101", "Şok"}:
+        store = "Migros"
     await state.update_data(store=store)
     await state.set_state(ShoppingFlow.budget)
     await message.answer(
-        f"Магазин: <b>{store}</b>.\nВведите бюджет закупки в лирах (например, <code>2500</code>):",
+        f"Магазин: <b>{html.escape(store)}</b>.\n"
+        "Введите бюджет закупки в лирах (например, <code>2500</code>):",
         parse_mode="HTML",
-        reply_markup=ReplyKeyboardRemove(),
+        reply_markup=build_main_reply_kb(store=store),
     )
 
 
@@ -118,6 +171,8 @@ async def process_store(message: Message, state: FSMContext) -> None:
 async def process_budget(message: Message, state: FSMContext) -> None:
     raw = "".join(ch for ch in (message.text or "") if ch.isdigit())
     budget = int(raw) if raw else 2500
+    data = await state.get_data()
+    store = data.get("store", "Migros")
     await state.update_data(budget=budget)
     await state.set_state(ShoppingFlow.days)
     await message.answer(
@@ -146,7 +201,7 @@ async def process_persons(message: Message, state: FSMContext) -> None:
     await state.update_data(persons=persons)
     await state.set_state(ShoppingFlow.style)
     await message.answer(
-        f"Персон: <b>{persons}</b>.\nВыберите стиль кухни:",
+        f"Персон: <b>{html.escape(persons)}</b>.\nВыберите стиль кухни:",
         parse_mode="HTML",
         reply_markup=build_styles_kb(),
     )
@@ -159,15 +214,29 @@ async def process_style(message: Message, state: FSMContext) -> None:
     data = await state.get_data()
     await state.clear()
 
+    store = data.get("store", "Migros")
+    budget = data.get("budget", 2500)
+    days = data.get("days", 5)
+    persons = data.get("persons", "2")
+
     summary = (
-        f"<b>Готово! Настройки для {data.get('store', 'Migros')}</b>\n"
-        f"• Бюджет: <b>{data.get('budget', 2500)} ₺</b>\n"
-        f"• Срок: <b>{data.get('days', 5)} дн.</b> · Персон: <b>{data.get('persons', 2)}</b>\n"
-        f"• Стиль: <b>{style}</b>\n\n"
-        "Нажмите кнопку ниже, чтобы открыть интерактивную корзину, меню и КБЖУ:"
+        f"<b>Готово! Настройки для {html.escape(store)}</b>\n"
+        f"• Бюджет: <b>{budget} ₺</b>\n"
+        f"• Срок: <b>{days} дн.</b> · Персон: <b>{html.escape(str(persons))}</b>\n"
+        f"• Стиль: <b>{html.escape(style)}</b>\n\n"
+        "Нажмите <b>«🛒 Собрать корзину и меню»</b> внизу, чтобы открыть приложение:"
     )
-    await message.answer(summary, parse_mode="HTML", reply_markup=ReplyKeyboardRemove())
-    await message.answer("Открыть мини-приложение:", reply_markup=build_webapp_inline_kb())
+    await message.answer(
+        summary,
+        parse_mode="HTML",
+        reply_markup=build_main_reply_kb(
+            store=store,
+            budget=budget,
+            days=days,
+            persons=str(persons),
+            style=style,
+        ),
+    )
 
 
 @router.message(F.web_app_data)
@@ -175,15 +244,43 @@ async def process_webapp_data(message: Message) -> None:
     raw = message.web_app_data.data
     try:
         payload = json.loads(raw)
-        store = payload.get("store", "Migros")
-        total = payload.get("total", 0)
+        store = html.escape(str(payload.get("store", "Migros")))
+        total = html.escape(str(payload.get("total", 0)))
+        budget = html.escape(str(payload.get("budget", 0)))
+        days = html.escape(str(payload.get("days", 5)))
+        persons = html.escape(str(payload.get("persons", 2)))
         items = payload.get("items", [])
-        lines = [f"<b>Корзина из SepetChef ({store})</b>", f"Итого: <b>{total} ₺</b>", ""]
-        for it in items[:20]:
-            lines.append(f"• {it.get('name')} ×{it.get('qty')} — {it.get('price')} ₺")
-        await message.answer("\n".join(lines), parse_mode="HTML")
-    except Exception:
-        await message.answer("Данные из мини-приложения получены!")
+
+        lines = [
+            f"<b>Корзина из SepetChef ({store})</b>",
+            f"На {days} дн. · {persons} персон · Бюджет: {budget} ₺",
+            f"Итого: <b>{total} ₺</b>",
+            "",
+        ]
+        for it in items[:30]:
+            name = html.escape(str(it.get("name", "")))
+            qty = html.escape(str(it.get("qty", 1)))
+            price = html.escape(str(it.get("price", 0)))
+            mark = "☑" if it.get("checked") else "☐"
+            lines.append(f"{mark} {name} ×{qty} — {price} ₺")
+
+        await message.answer(
+            "\n".join(lines),
+            parse_mode="HTML",
+            reply_markup=build_main_reply_kb(
+                store=str(payload.get("store", "Migros")),
+                budget=int(payload.get("budget", 2500) or 2500),
+                days=int(payload.get("days", 5) or 5),
+                persons=str(payload.get("persons", 2)),
+                style=str(payload.get("style", "Смешанное (ТР + РФ)")),
+            ),
+        )
+    except Exception as exc:
+        logging.exception("Ошибка обработки web_app_data: %s", exc)
+        await message.answer(
+            "Данные из мини-приложения получены!",
+            reply_markup=build_main_reply_kb(),
+        )
 
 
 async def main() -> None:
