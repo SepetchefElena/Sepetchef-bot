@@ -164,15 +164,46 @@
 
     .mt { margin-top: 14px; }
 
-    .num-input {
+    .num-input, .note-input {
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid var(--line);
       background: #faf5ee;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      font-family: inherit;
+    }
+
+    .num-input {
       font-size: 15px;
       font-weight: 700;
+    }
+
+    .note-input {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .save-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn-mini {
+      border: 1px solid var(--line);
+      background: #faf5ee;
       color: var(--ink);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     input[type="range"] {
@@ -568,6 +599,7 @@
       </div>
       <div class="badges">
         <span class="badge-bytes" id="byteBadge">0 / 4096 байт</span>
+        <span class="badge-soft" id="saveBadge">Автосохранение включено</span>
         <span class="badge-soft" id="modeBadge">Режим: Telegram / Превью</span>
       </div>
     </div>
@@ -687,6 +719,22 @@
           <div class="bar-c" id="barC" style="width:45%"></div>
         </div>
       </div>
+
+      <div class="kbju-box">
+        <div class="lbl">📝 ЗАМЕТКА К НАРАБОТКАМ</div>
+        <textarea
+          id="noteInput"
+          class="note-input"
+          placeholder="Например: взять пакет, заменить сыр, докупить зелень..."
+        ></textarea>
+        <div class="save-actions">
+          <span class="sub" id="saveStatusText">Сохраняется автоматически</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-mini" id="saveNowBtn">Сохранить</button>
+            <button type="button" class="btn-mini" id="clearSavedBtn">Сбросить</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="mode-switch">
@@ -720,12 +768,13 @@
         <div class="b-total" id="botTotal">0 ₺ · 0 поз.</div>
         <div class="b-sub" id="botSub">Migros · 5 дн. · 2 чел.</div>
       </div>
-      <button type="button" class="btn-send" id="sendBtn">📤 Отправить список в чат бота</button>
+      <button type="button" class="btn-send" id="sendBtn">📤 Выгрузить в чат бота</button>
     </div>
   </div>
 
   <script>
     const MAX_BYTES = 4096;
+    const STORAGE_KEY = "sepetchef_draft_v1";
 
     const STORE_FACTOR = {
       Migros: 1.0,
@@ -1031,8 +1080,108 @@
       pPct: 25,
       fPct: 30,
       cPct: 45,
+      note: "",
       items: PRODUCTS_DB.map((p) => ({ ...p, qty: p.defaultQty }))
     };
+
+    let lastSavedLabel = "Автосохранение включено";
+
+    function saveDraftToStorage(manual = false) {
+      try {
+        const snapshot = {
+          store: state.store,
+          budget: state.budget,
+          days: state.days,
+          persons: state.persons,
+          cuisine: state.cuisine,
+          diet: state.diet,
+          view: state.view,
+          kcal: state.kcal,
+          pGrams: state.pGrams,
+          fGrams: state.fGrams,
+          cGrams: state.cGrams,
+          pPct: state.pPct,
+          fPct: state.fPct,
+          cPct: state.cPct,
+          note: state.note,
+          items: state.items.map((it) => ({
+            id: it.id,
+            qty: it.qty,
+            checked: it.checked
+          }))
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+        const nowTime = new Date().toLocaleTimeString("ru-RU", {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        lastSavedLabel = manual
+          ? `Сохранено в ${nowTime}`
+          : `Автосохранено в ${nowTime}`;
+      } catch (_) {
+        lastSavedLabel = "Сохранение недоступно";
+      }
+      const badge = document.getElementById("saveBadge");
+      const statusEl = document.getElementById("saveStatusText");
+      if (badge) badge.textContent = lastSavedLabel;
+      if (statusEl) statusEl.textContent = lastSavedLabel;
+    }
+
+    function loadDraftFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== "object") return false;
+
+        if (saved.store && STORE_FACTOR[saved.store]) state.store = saved.store;
+        if (typeof saved.budget === "number") state.budget = Math.max(0, saved.budget);
+        if ([3, 5, 7].includes(Number(saved.days))) state.days = Number(saved.days);
+        if (typeof saved.persons === "number") state.persons = Math.max(1, Math.min(20, saved.persons));
+        if (saved.cuisine && DAY_MENUS[saved.cuisine]) state.cuisine = saved.cuisine;
+        if (saved.diet && DIET_CONFIG[saved.diet]) state.diet = saved.diet;
+        if (saved.view === "basket" || saved.view === "recipes") state.view = saved.view;
+        if (typeof saved.kcal === "number") state.kcal = Math.max(0, saved.kcal);
+        if (typeof saved.pGrams === "number") state.pGrams = Math.max(0, saved.pGrams);
+        if (typeof saved.fGrams === "number") state.fGrams = Math.max(0, saved.fGrams);
+        if (typeof saved.cGrams === "number") state.cGrams = Math.max(0, saved.cGrams);
+        if (typeof saved.pPct === "number") state.pPct = Math.max(0, saved.pPct);
+        if (typeof saved.fPct === "number") state.fPct = Math.max(0, saved.fPct);
+        if (typeof saved.cPct === "number") state.cPct = Math.max(0, saved.cPct);
+        if (typeof saved.note === "string") state.note = saved.note;
+
+        if (Array.isArray(saved.items)) {
+          const mapById = new Map(saved.items.map((x) => [x.id, x]));
+          state.items.forEach((it) => {
+            const match = mapById.get(it.id);
+            if (match) {
+              it.qty = Math.max(0, Number(match.qty) || 0);
+              it.checked = Boolean(match.checked) && it.qty > 0;
+            }
+          });
+        }
+        lastSavedLabel = "Восстановлено из памяти";
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function clearDraftStorage() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+      state.store = "Migros";
+      state.budget = 2500;
+      state.days = 5;
+      state.persons = 2;
+      state.cuisine = "РФ + ТР (микс)";
+      state.view = "basket";
+      state.note = "";
+      state.items = PRODUCTS_DB.map((p) => ({ ...p, qty: p.defaultQty, checked: p.checked }));
+      applyDietAuto("balance");
+      lastSavedLabel = "Черновик сброшен";
+    }
 
     function getUnitPrice(item) {
       const f = STORE_FACTOR[state.store] ?? 1;
@@ -1120,29 +1269,13 @@
       return meal;
     }
 
-    function getMiniRecipeForCurrentState() {
-      const templates = DAY_MENUS[state.cuisine] || DAY_MENUS["РФ + ТР (микс)"];
-      const dayNum = Math.min(Math.max(1, Number(state.days) || 1), templates.length);
-      const tpl = templates[(dayNum - 1) % templates.length] || templates[0];
-
-      const pickedSlot =
-        state.diet === "meatless"
-          ? adaptMealForDiet(tpl.lunch, "lunch")
-          : tpl.lunch || tpl.dinner || tpl.breakfast;
-
-      return {
-        day: dayNum,
-        dish: String(pickedSlot.dish || "").slice(0, 70),
-        recipe: String(pickedSlot.recipe || "").slice(0, 160)
-      };
-    }
-
     function buildPayload() {
-      const mini = getMiniRecipeForCurrentState();
+      const total = getTotalSpent();
+      const balance = state.budget - total;
       const compactItems = getSelectedItems().map((item) => {
         const unit = getUnitPrice(item);
         return {
-          name: getItemDisplayName(item).slice(0, 32),
+          name: getItemDisplayName(item).slice(0, 34),
           qty: item.qty,
           price: unit,
           sum: unit * item.qty
@@ -1151,34 +1284,53 @@
 
       const payload = {
         app: "SepetChef",
-        v: 3,
-        cardTitle: `SepetChef · ${state.store} · ${state.days} дн. · ${state.persons} чел.`,
+        v: 4,
         store: state.store,
         budget: state.budget,
-        total: getTotalSpent(),
+        total,
+        balance,
         days: state.days,
         persons: state.persons,
         cuisine: state.cuisine,
         diet: state.diet,
         kcal: state.kcal,
         bju: [state.pGrams, state.fGrams, state.cGrams],
-        miniRecipe: mini,
+        note: String(state.note || "").trim().slice(0, 120),
         items: compactItems
       };
 
       let json = JSON.stringify(payload);
-
-      while (utf8Bytes(json) > MAX_BYTES && payload.miniRecipe.recipe.length > 20) {
-        payload.miniRecipe.recipe = payload.miniRecipe.recipe.slice(0, -15).trimEnd() + "…";
+      while (utf8Bytes(json) > MAX_BYTES && payload.note.length > 0) {
+        payload.note = payload.note.slice(0, -10).trimEnd();
         json = JSON.stringify(payload);
       }
-
       while (utf8Bytes(json) > MAX_BYTES && payload.items.length > 0) {
         payload.items.pop();
         json = JSON.stringify(payload);
       }
 
       return { payload, json, bytes: utf8Bytes(json) };
+    }
+
+    function formatExportPreview(info) {
+      const p = info.payload;
+      const remLabel =
+        p.balance >= 0
+          ? `Остаток: ${p.balance} ₺`
+          : `Перерасход: ${Math.abs(p.balance)} ₺`;
+      const lines = [
+        `SepetChef · ${p.store} · ${p.days} дн. · ${p.persons} чел.`,
+        `Бюджет: ${p.budget} ₺ · Итого: ${p.total} ₺ · ${remLabel}`,
+        `КБЖУ: ${p.kcal} ккал (Б ${p.bju[0]}г / Ж ${p.bju[1]}г / У ${p.bju[2]}г)`
+      ];
+      if (p.note) {
+        lines.push(`Заметка: ${p.note}`);
+      }
+      lines.push("");
+      p.items.forEach((it) => {
+        lines.push(`☐ ${it.name} ×${it.qty} — ${it.sum} ₺`);
+      });
+      return lines.join("\n");
     }
 
     function renderDynamicSection() {
@@ -1287,6 +1439,11 @@
       byteBadge.textContent = `${payloadInfo.bytes} / ${MAX_BYTES} байт`;
       byteBadge.classList.toggle("over", payloadInfo.bytes > MAX_BYTES);
 
+      const saveBadge = document.getElementById("saveBadge");
+      const saveStatusEl = document.getElementById("saveStatusText");
+      if (saveBadge) saveBadge.textContent = lastSavedLabel;
+      if (saveStatusEl) saveStatusEl.textContent = lastSavedLabel;
+
       const inTg = Boolean(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
       document.getElementById("modeBadge").textContent = inTg ? "Telegram Mini App" : "Веб-превью";
 
@@ -1329,6 +1486,11 @@
       document.getElementById("pPct").value = state.pPct;
       document.getElementById("fPct").value = state.fPct;
       document.getElementById("cPct").value = state.cPct;
+
+      const noteEl = document.getElementById("noteInput");
+      if (noteEl && noteEl.value !== state.note) {
+        noteEl.value = state.note;
+      }
 
       const sumPct = state.pPct + state.fPct + state.cPct;
       document.getElementById("balanceLabel").textContent =
@@ -1377,66 +1539,71 @@
       renderDynamicSection();
     }
 
+    function updateAndSave() {
+      renderAll();
+      saveDraftToStorage(false);
+    }
+
     document.getElementById("storeBtns").addEventListener("click", (e) => {
       const btn = e.target.closest(".store-btn");
       if (!btn) return;
       state.store = btn.dataset.store;
-      renderAll();
+      updateAndSave();
     });
 
     document.getElementById("budgetNum").addEventListener("input", (e) => {
       state.budget = Math.max(0, Number(e.target.value) || 0);
-      renderAll();
+      updateAndSave();
     });
 
     document.getElementById("budgetRange").addEventListener("input", (e) => {
       state.budget = Number(e.target.value) || 2500;
-      renderAll();
+      updateAndSave();
     });
 
     document.getElementById("budgetPresets").addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
       state.budget = Number(btn.dataset.b) || 2500;
-      renderAll();
+      updateAndSave();
     });
 
     document.getElementById("daysRow").addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
       state.days = Number(btn.dataset.d) || 5;
-      renderAll();
+      updateAndSave();
     });
 
     document.getElementById("decPersons").addEventListener("click", () => {
       state.persons = Math.max(1, state.persons - 1);
-      renderAll();
+      updateAndSave();
     });
 
     document.getElementById("incPersons").addEventListener("click", () => {
       state.persons = Math.min(20, state.persons + 1);
-      renderAll();
+      updateAndSave();
     });
 
     document.getElementById("cuisineSelect").addEventListener("change", (e) => {
       state.cuisine = e.target.value;
-      renderAll();
+      updateAndSave();
     });
 
     document.getElementById("dietSelect").addEventListener("change", (e) => {
       applyDietAuto(e.target.value);
-      renderAll();
+      updateAndSave();
     });
 
     document.getElementById("resetKbjuBtn").addEventListener("click", () => {
       applyDietAuto(state.diet);
-      renderAll();
+      updateAndSave();
     });
 
     document.getElementById("kcalInput").addEventListener("input", (e) => {
       state.kcal = Math.max(0, Number(e.target.value) || 0);
       syncMacrosFromKcalAndPct();
-      renderAll();
+      updateAndSave();
     });
 
     document.getElementById("kcalPresets").addEventListener("click", (e) => {
@@ -1444,7 +1611,7 @@
       if (!btn) return;
       state.kcal = Number(btn.dataset.k) || 1800;
       syncMacrosFromKcalAndPct();
-      renderAll();
+      updateAndSave();
     });
 
     ["pPct", "fPct", "cPct"].forEach((id) => {
@@ -1454,7 +1621,7 @@
         if (id === "fPct") state.fPct = val;
         if (id === "cPct") state.cPct = val;
         syncMacrosFromKcalAndPct();
-        renderAll();
+        updateAndSave();
       });
     });
 
@@ -1465,15 +1632,30 @@
         if (id === "fGrams") state.fGrams = val;
         if (id === "cGrams") state.cGrams = val;
         syncPctFromGrams();
-        renderAll();
+        updateAndSave();
       });
+    });
+
+    document.getElementById("noteInput").addEventListener("input", (e) => {
+      state.note = e.target.value;
+      saveDraftToStorage(false);
+    });
+
+    document.getElementById("saveNowBtn").addEventListener("click", () => {
+      saveDraftToStorage(true);
+      renderAll();
+    });
+
+    document.getElementById("clearSavedBtn").addEventListener("click", () => {
+      clearDraftStorage();
+      renderAll();
     });
 
     document.querySelector(".mode-switch").addEventListener("click", (e) => {
       const btn = e.target.closest(".mode-btn");
       if (!btn) return;
       state.view = btn.dataset.view;
-      renderAll();
+      updateAndSave();
     });
 
     const dynEl = document.getElementById("dynamicSection");
@@ -1482,7 +1664,7 @@
         const item = state.items.find((i) => i.id === e.target.dataset.id);
         if (item) {
           item.checked = e.target.checked;
-          renderAll();
+          updateAndSave();
         }
       }
     });
@@ -1499,21 +1681,21 @@
         item.qty = Math.max(0, item.qty - 1);
         if (item.qty === 0) item.checked = false;
       }
-      renderAll();
+      updateAndSave();
     });
 
     document.getElementById("sendBtn").addEventListener("click", () => {
+      saveDraftToStorage(false);
       const info = buildPayload();
       const tg = window.Telegram && window.Telegram.WebApp;
-      if (tg && typeof tg.sendData === "function" && tg.initData) {
-        tg.sendData(info.json);
+      if (tg && typeof tg.sendData === "function") {
+        try {
+          tg.sendData(info.json);
+        } catch (err) {
+          alert("Ошибка отправки в Telegram: " + (err && err.message ? err.message : err));
+        }
       } else {
-        const previewText =
-          `${info.payload.cardTitle}\n` +
-          `Бюджет: ${info.payload.budget} ₺ · Итого: ${info.payload.total} ₺\n` +
-          `Рецептик (день ${info.payload.miniRecipe.day}): ${info.payload.miniRecipe.dish} — ${info.payload.miniRecipe.recipe}\n` +
-          `Позиций: ${info.payload.items.length} (${info.bytes}/${MAX_BYTES} байт)`;
-        alert(previewText);
+        alert(formatExportPreview(info) + `\n\n(${info.bytes}/${MAX_BYTES} байт)`);
       }
     });
 
@@ -1522,8 +1704,12 @@
       window.Telegram.WebApp.expand();
     }
 
-    applyDietAuto("balance");
+    const restored = loadDraftFromStorage();
+    if (!restored) {
+      applyDietAuto("balance");
+    }
     renderAll();
+    saveDraftToStorage(false);
   </script>
 </body>
 </html>
