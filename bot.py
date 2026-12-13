@@ -37,7 +37,7 @@ def build_webapp_url(
     budget: int = 2500,
     days: int = 5,
     persons: str = "2",
-    style: str = "Смешанное (ТР + РФ)",
+    style: str = "РФ + ТР (микс)",
 ) -> str:
     base = WEBAPP_URL.split("?")[0]
     query = urlencode(
@@ -57,7 +57,7 @@ def build_main_reply_kb(
     budget: int = 2500,
     days: int = 5,
     persons: str = "2",
-    style: str = "Смешанное (ТР + РФ)",
+    style: str = "РФ + ТР (микс)",
 ) -> ReplyKeyboardMarkup:
     webapp_link = build_webapp_url(
         store=store,
@@ -118,10 +118,10 @@ def build_persons_kb() -> ReplyKeyboardMarkup:
 def build_styles_kb() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
-            [KeyboardButton(text="Смешанное (ТР + РФ)")],
-            [KeyboardButton(text="Привычная домашняя (РФ)")],
-            [KeyboardButton(text="Турецкая классика")],
-            [KeyboardButton(text="Праздничный стол (НГ / ДР)")],
+            [KeyboardButton(text="РФ + ТР (микс)")],
+            [KeyboardButton(text="Русская домашняя (РФ)")],
+            [KeyboardButton(text="Турецкая кухня (ТР)")],
+            [KeyboardButton(text="Праздничный стол")],
         ],
         resize_keyboard=True,
     )
@@ -209,7 +209,7 @@ async def process_persons(message: Message, state: FSMContext) -> None:
 
 @router.message(ShoppingFlow.style)
 async def process_style(message: Message, state: FSMContext) -> None:
-    style = (message.text or "").strip() or "Смешанное (ТР + РФ)"
+    style = (message.text or "").strip() or "РФ + ТР (микс)"
     await state.update_data(style=style)
     data = await state.get_data()
     await state.clear()
@@ -248,20 +248,21 @@ async def process_webapp_data(message: Message) -> None:
         store_raw = str(payload.get("store", "Migros"))
         budget_num = int(payload.get("budget", 2500) or 2500)
         total_num = int(payload.get("total", 0) or 0)
+        balance_num = int(
+            payload.get("balance")
+            if payload.get("balance") is not None
+            else (budget_num - total_num)
+        )
         days_num = int(payload.get("days", 5) or 5)
         persons_raw = str(payload.get("persons", 2))
         cuisine_raw = str(payload.get("cuisine") or payload.get("style") or "РФ + ТР (микс)")
         diet_raw = str(payload.get("diet", "balance"))
         kcal_num = int(payload.get("kcal", 1980) or 1980)
-
-        card_title = str(
-            payload.get("cardTitle")
-            or f"SepetChef · {store_raw} · {days_num} дн. · {persons_raw} чел."
-        )
-        mini = payload.get("miniRecipe") or {}
-        mini_day = html.escape(str(mini.get("day", days_num)))
-        mini_dish = html.escape(str(mini.get("dish", "")).strip())
-        mini_recipe = html.escape(str(mini.get("recipe", "")).strip())
+        bju_list = payload.get("bju") or [0, 0, 0]
+        p_g = int(bju_list[0] if len(bju_list) > 0 else 0)
+        f_g = int(bju_list[1] if len(bju_list) > 1 else 0)
+        c_g = int(bju_list[2] if len(bju_list) > 2 else 0)
+        note_raw = str(payload.get("note") or "").strip()
 
         diet_labels = {
             "balance": "Баланс",
@@ -271,24 +272,28 @@ async def process_webapp_data(message: Message) -> None:
         }
         diet_text = diet_labels.get(diet_raw, diet_raw)
 
+        if balance_num >= 0:
+            balance_line = f"⚖️ Баланс: остаток <b>{balance_num} ₺</b>"
+        else:
+            balance_line = f"⚠️ Баланс: перерасход <b>{abs(balance_num)} ₺</b>"
+
         items = payload.get("items", [])
 
         lines = [
-            f"<b>🧾 {html.escape(card_title)}</b>",
-            f"🍽 {html.escape(cuisine_raw)} · {html.escape(diet_text)} · {kcal_num} ккал/сут",
+            f"<b>🛒 {html.escape(store_raw)} · {days_num} дн. · {html.escape(persons_raw)} чел.</b>",
+            f"🍽 {html.escape(cuisine_raw)} · {html.escape(diet_text)}",
             f"💰 Бюджет: <b>{budget_num} ₺</b> · Итого: <b>{total_num} ₺</b>",
+            balance_line,
+            f"🎯 КБЖУ: <b>{kcal_num} ккал</b> (Б {p_g}г · Ж {f_g}г · У {c_g}г)",
         ]
 
-        if mini_dish or mini_recipe:
-            lines.append("")
-            lines.append(f"🍳 <b>Рецептик (день {mini_day}):</b> {mini_dish}")
-            if mini_recipe:
-                lines.append(f"<i>{mini_recipe}</i>")
+        if note_raw:
+            lines.append(f"📝 Заметка: <i>{html.escape(note_raw)}</i>")
 
         lines.append("")
-        lines.append("🛒 <b>Что купить:</b>")
+        lines.append("<b>Список покупок:</b>")
 
-        for it in items[:30]:
+        for it in items[:40]:
             name = html.escape(str(it.get("name", "")))
             qty = int(it.get("qty", 1) or 1)
             unit_price = int(it.get("price", 0) or 0)
