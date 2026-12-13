@@ -42,7 +42,6 @@
       padding: 12px 14px;
     }
 
-    /* Top bar */
     .topbar {
       display: flex;
       align-items: center;
@@ -111,7 +110,6 @@
       transform: scale(0.98);
     }
 
-    /* Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -161,7 +159,6 @@
       margin-top: 0;
     }
 
-    /* Stores */
     .store-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -193,7 +190,6 @@
       color: var(--muted);
     }
 
-    /* Budget slider */
     .budget-box {
       background: #F9FAFB;
       border: 1px solid var(--border);
@@ -238,7 +234,6 @@
       margin-top: 4px;
     }
 
-    /* Days & persons */
     .two-cols {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -272,7 +267,6 @@
       color: var(--accent-dark);
     }
 
-    /* Style cards */
     .style-list {
       display: flex;
       flex-direction: column;
@@ -331,7 +325,6 @@
       background: var(--accent);
     }
 
-    /* Prefs chips */
     .chips-wrap {
       display: flex;
       flex-wrap: wrap;
@@ -355,7 +348,6 @@
       color: var(--accent-dark);
     }
 
-    /* Toggle KBJU */
     .toggle-row {
       display: flex;
       align-items: center;
@@ -410,7 +402,6 @@
       transform: translateX(20px);
     }
 
-    /* Primary CTA */
     .cta-btn {
       width: 100%;
       margin-top: 14px;
@@ -434,7 +425,6 @@
       transform: scale(0.99);
     }
 
-    /* Summary & budget progress */
     .summary-meta {
       font-size: 12.5px;
       color: var(--muted);
@@ -505,7 +495,6 @@
       background: #EF4444;
     }
 
-    /* Tabs */
     .tabs-row {
       display: flex;
       gap: 8px;
@@ -541,7 +530,6 @@
       border-radius: 6px;
     }
 
-    /* Catalog quick-add */
     .quick-add-box {
       background: #F9FAFB;
       border: 1px solid var(--border);
@@ -579,7 +567,6 @@
       white-space: nowrap;
     }
 
-    /* Category & items */
     .cat-block {
       margin-bottom: 14px;
     }
@@ -637,9 +624,9 @@
       text-overflow: ellipsis;
     }
 
+    /* Без зачёркивания при отметке галочкой */
     .item-name.checked {
-      text-decoration: line-through;
-      color: var(--muted);
+      color: var(--text);
     }
 
     .item-brand {
@@ -686,7 +673,6 @@
       font-weight: 800;
     }
 
-    /* Menu & holiday blocks */
     .meal-card {
       border: 1px solid var(--border);
       background: #FFFDFB;
@@ -738,7 +724,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- Top bar -->
     <header class="topbar">
       <div class="brand-wrap">
         <div class="brand-logo" aria-hidden="true">
@@ -756,7 +741,6 @@
       </button>
     </header>
 
-    <!-- Settings card -->
     <section class="card" id="settingsSection">
       <div class="section-header">
         <h2 class="section-title">Настройки закупки</h2>
@@ -862,7 +846,6 @@
       </button>
     </section>
 
-    <!-- Summary card -->
     <section class="card" id="summarySection">
       <h2 class="section-title" id="summaryHeading">Ваша закупка в Migros</h2>
       <div class="summary-meta" id="summaryMeta">Рассчитано: на 5 дн. · 2 персон · Смешанное (ТР + РФ)</div>
@@ -887,7 +870,6 @@
       </div>
     </section>
 
-    <!-- Tabs -->
     <div class="tabs-row">
       <button type="button" class="tab-btn active" id="tabBasketBtn" onclick="switchTab('basket')">
         <span>🛒 Корзина</span>
@@ -899,7 +881,6 @@
       </button>
     </div>
 
-    <!-- Basket view -->
     <section class="card" id="basketSection">
       <div class="quick-add-box">
         <div class="style-title">Добавить продукт из каталога</div>
@@ -918,7 +899,6 @@
       </button>
     </section>
 
-    <!-- Holiday view -->
     <section class="card hidden" id="holidaySection">
       <h2 class="section-title">🎄 Праздничный стол и НГ-набор</h2>
       <p class="style-sub" style="margin-bottom: 12px;">
@@ -1026,52 +1006,56 @@
         cheese: `<svg width="18" height="18" viewBox="0 0 28 28" fill="none"><polygon points="5,20 14,7 23,20" fill="#fde047" stroke="#ca8a04" stroke-width="1.6"/><circle cx="13" cy="16" r="1.4" fill="#ca8a04"/></svg>`,
         butter: `<svg width="18" height="18" viewBox="0 0 28 28" fill="none"><rect x="6" y="10" width="16" height="10" rx="2.5" fill="#fef08a" stroke="#eab308" stroke-width="1.7"/></svg>`,
         rice: `<svg width="18" height="18" viewBox="0 0 28 28" fill="none"><path d="M6 14H22C22 18.4 18.4 22 14 22C9.6 22 6 18.4 6 14Z" fill="#fdba74" stroke="#ea580c" stroke-width="1.6"/><circle cx="12" cy="12" r="2.2" fill="#fffbeb"/><circle cx="16" cy="12" r="2.2" fill="#fffbeb"/></svg>`,
-        lentils: `<svg width="18" height="18" viewBox="0 0 28 28" fill="none"><circle cx="11" cy="15" r="3" fill="#ea580c"/><circle cx="17" cy="14" r="3.2" fill="#c2410c"/><circle cx="14" cy="18" r="2.8" fill="#fb923c"/></svg>`,
-        greens: `<svg width="18" height="18" viewBox="0 0 28 28" fill="none"><path d="M14 21C14 14 9 9 6 9C6 15 10 21 14 21Z" fill="#22c55e"/><path d="M14 21C14 13 19 8 22 8C22 14 18 21 14 21Z" fill="#16a34a"/></svg>`
+        lentils: `<svg width="18" height="18" viewBox="0 0 28 28" fill="none"><circle cx="11" cy="15" r="3" fill="#ea580c"/><circle cx="17" cy="14" r="3.2" fill="#c2410c"/><circle cx="14" cy="18" r="2.8" fill="#f97316"/></svg>`,
+        greens: `<svg width="18" height="18" viewBox="0 0 28 28" fill="none"><path d="M14 22V9" stroke="#15803d" stroke-width="2" stroke-linecap="round"/><ellipse cx="10" cy="13" rx="4" ry="2.5" transform="rotate(-25 10 13)" fill="#22c55e"/><ellipse cx="18" cy="13" rx="4" ry="2.5" transform="rotate(25 18 13)" fill="#22c55e"/></svg>`
       };
       return icons[type] || icons.rice;
     }
 
     function formatTry(num) {
-      return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₺";
+      return `${Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} ₺`;
     }
 
-    function getUnitPrice(item) {
-      const mult = STORE_META[state.store]?.mult || 1;
-      const scale = Math.max(0.85, (state.days / 5) * 0.75 + (Number(state.persons) || 2) * 0.12);
-      return Math.round(item.basePrice * mult * scale);
+    function getUnitPrice(basePrice) {
+      const mult = STORE_META[state.store]?.mult ?? 1;
+      return Math.max(1, Math.round(basePrice * mult));
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function selectStore(store) {
       state.store = store;
-      document.querySelectorAll(".store-btn").forEach((btn) => {
+      document.querySelectorAll("#storeGrid .store-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.store === store);
       });
       document.getElementById("badgeStore").textContent = store;
-      document.getElementById("storeDesc").textContent = STORE_META[store].desc;
+      document.getElementById("storeDesc").textContent = STORE_META[store]?.desc || "";
       renderAll();
     }
 
     function updateBudget(val) {
-      state.budget = Number(val);
+      state.budget = Number(val) || 2500;
       document.getElementById("budgetValue").textContent = formatTry(state.budget);
-      renderSummary();
+      updateSummary();
     }
 
     function selectDays(days) {
       state.days = days;
-      document.querySelectorAll("#daysPills .pill-btn").forEach((b) => {
-        b.classList.toggle("active", Number(b.dataset.days) === days);
+      document.querySelectorAll("#daysPills .pill-btn").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.days) === days);
       });
-      renderAll();
+      updateSummary();
     }
 
     function selectPersons(persons) {
       state.persons = persons;
-      document.querySelectorAll("#personsPills .pill-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.persons === String(persons));
+      document.querySelectorAll("#personsPills .pill-btn").forEach((btn) => {
+        btn.classList.toggle("active", String(btn.dataset.persons) === String(persons));
       });
-      renderAll();
+      updateSummary();
     }
 
     function selectStyle(style) {
@@ -1079,7 +1063,8 @@
       document.querySelectorAll("#styleList .style-card").forEach((card) => {
         card.classList.toggle("active", card.dataset.style === style);
       });
-      renderAll();
+      updateSummary();
+      if (state.menuGenerated) renderMenuPreview();
     }
 
     function togglePref(btn) {
@@ -1092,125 +1077,91 @@
       } else {
         state.prefs.push(pref);
         btn.classList.add("active");
-        btn.textContent = "✓ " + pref;
+        btn.textContent = `✓ ${pref}`;
       }
-      renderSummary();
     }
 
     function toggleKbju(checked) {
-      state.showKbju = checked;
-      renderMenuPreview();
+      state.showKbju = Boolean(checked);
+      if (state.menuGenerated) renderMenuPreview();
     }
 
-    function buildBasketAndMenu() {
-      state.menuGenerated = true;
-      renderAll();
-      scrollToSection("summarySection");
+    function switchTab(tab) {
+      const isBasket = tab === "basket";
+      document.getElementById("tabBasketBtn").classList.toggle("active", isBasket);
+      document.getElementById("tabHolidayBtn").classList.toggle("active", !isBasket);
+      document.getElementById("basketSection").classList.toggle("hidden", !isBasket);
+      document.getElementById("holidaySection").classList.toggle("hidden", isBasket);
     }
 
     function populateCatalogSelect() {
       const sel = document.getElementById("catalogSelect");
       sel.innerHTML = CATALOG.map((item) => {
-        const price = getUnitPrice(item);
+        const price = getUnitPrice(item.basePrice);
         return `<option value="${item.id}">${item.name} — ${price} ₺</option>`;
       }).join("");
     }
 
     function addSelectedCatalogItem() {
       const id = document.getElementById("catalogSelect").value;
-      const existing = state.basket.find((x) => x.id === id);
+      const foundInCatalog = CATALOG.find((c) => c.id === id);
+      if (!foundInCatalog) return;
+      const existing = state.basket.find((b) => b.id === id);
       if (existing) {
         existing.qty += 1;
       } else {
-        const found = CATALOG.find((x) => x.id === id);
-        if (found) state.basket.push({ ...found, qty: 1, checked: false });
+        state.basket.push({ ...foundInCatalog, qty: 1, checked: false });
       }
-      renderAll();
+      renderBasket();
+      updateSummary();
     }
 
     function changeQty(id, delta) {
+      const idx = state.basket.findIndex((item) => item.id === id);
+      if (idx < 0) return;
+      state.basket[idx].qty += delta;
+      if (state.basket[idx].qty <= 0) {
+        state.basket.splice(idx, 1);
+      }
+      renderBasket();
+      updateSummary();
+    }
+
+    function toggleItemChecked(id, checked) {
       const item = state.basket.find((x) => x.id === id);
       if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) {
-        state.basket = state.basket.filter((x) => x.id !== id);
-      }
-      renderAll();
-    }
-
-    function toggleCheck(id) {
-      const item = state.basket.find((x) => x.id === id);
-      if (item) item.checked = !item.checked;
+      item.checked = Boolean(checked);
       renderBasket();
-    }
-
-    function getBasketTotal() {
-      return state.basket.reduce((sum, item) => sum + getUnitPrice(item) * item.qty, 0);
-    }
-
-    function renderSummary() {
-      const total = getBasketTotal();
-      const diff = state.budget - total;
-      const pct = state.budget > 0 ? Math.round((total / state.budget) * 100) : 0;
-      const clampedPct = Math.min(100, Math.max(0, pct));
-
-      document.getElementById("summaryHeading").textContent = `Ваша закупка в ${state.store}`;
-      document.getElementById("summaryMeta").textContent =
-        `Рассчитано: на ${state.days} дн. · ${state.persons} перс. · ${state.style}`;
-      document.getElementById("totalBasket").textContent = formatTry(total);
-
-      const deltaEl = document.getElementById("budgetDelta");
-      if (diff >= 0) {
-        deltaEl.textContent = `+${formatTry(diff)}`;
-        deltaEl.style.color = "#065F46";
-      } else {
-        deltaEl.textContent = `-${formatTry(Math.abs(diff))}`;
-        deltaEl.style.color = "#991B1B";
-      }
-
-      document.getElementById("budgetPctText").textContent = `Использование бюджета (${pct}%)`;
-      const fillEl = document.getElementById("budgetProgress");
-      const statusEl = document.getElementById("budgetStatusText");
-      fillEl.style.width = `${clampedPct}%`;
-
-      if (total <= state.budget) {
-        fillEl.classList.remove("over");
-        statusEl.className = "bar-ok";
-        statusEl.textContent = "Укладываемся в лимит";
-      } else {
-        fillEl.classList.add("over");
-        statusEl.className = "bar-over";
-        statusEl.textContent = "Выше бюджета";
-      }
-
-      document.getElementById("basketCountBadge").textContent = state.basket.length;
     }
 
     function renderBasket() {
       const container = document.getElementById("basketCategories");
-      const groups = {};
-      state.basket.forEach((item) => {
-        if (!groups[item.cat]) groups[item.cat] = [];
-        groups[item.cat].push(item);
-      });
+      const totalCount = state.basket.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById("basketCountBadge").textContent = String(totalCount);
 
-      const cats = Object.keys(groups);
-      if (!cats.length) {
-        container.innerHTML = `<div class="style-sub">Корзина пока пуста — добавьте продукт из каталога выше.</div>`;
+      if (!state.basket.length) {
+        container.innerHTML = `<p class="style-sub">Корзина пуста. Добавьте продукты из каталога выше.</p>`;
         return;
       }
 
-      container.innerHTML = cats.map((cat) => {
-        const rows = groups[cat].map((item) => {
-          const linePrice = getUnitPrice(item) * item.qty;
+      const grouped = {};
+      state.basket.forEach((item) => {
+        if (!grouped[item.cat]) grouped[item.cat] = [];
+        grouped[item.cat].push(item);
+      });
+
+      container.innerHTML = Object.entries(grouped).map(([cat, items]) => {
+        const rows = items.map((item) => {
+          const unitPrice = getUnitPrice(item.basePrice);
+          const lineTotal = unitPrice * item.qty;
           return `
             <div class="item-row">
               <div class="item-left">
-                <input type="checkbox" class="item-check" ${item.checked ? "checked" : ""} onchange="toggleCheck('${item.id}')" />
+                <input type="checkbox" class="item-check" ${item.checked ? "checked" : ""} onchange="toggleItemChecked('${item.id}', this.checked)" />
                 <div class="item-icon">${getIconSvg(item.icon)}</div>
                 <div style="min-width:0;">
                   <div class="item-name ${item.checked ? "checked" : ""}">${item.name}</div>
-                  <div class="item-brand">${item.brand}</div>
+                  <div class="item-brand">${item.brand} · ${unitPrice} ₺</div>
                 </div>
               </div>
               <div class="item-right">
@@ -1219,7 +1170,7 @@
                   <span>${item.qty}</span>
                   <button type="button" onclick="changeQty('${item.id}', 1)">+</button>
                 </div>
-                <div class="item-price">${formatTry(linePrice)}</div>
+                <div class="item-price">${formatTry(lineTotal)}</div>
               </div>
             </div>
           `;
@@ -1234,101 +1185,145 @@
       }).join("");
     }
 
-    function renderMenuPreview() {
-      const box = document.getElementById("menuPreviewBox");
-      if (!state.menuGenerated && !state.showKbju) {
-        box.innerHTML = "";
-        return;
-      }
-      const meals = MENU_BY_STYLE[state.style] || MENU_BY_STYLE["Смешанное (ТР + РФ)"];
-      box.innerHTML = `
-        <div class="field-label">Примерное меню (${state.style})</div>
-        ${meals.map((m) => `
-          <div class="meal-card">
-            <div class="meal-top">
-              <span class="meal-name">${m.title}</span>
-            </div>
-            ${state.showKbju ? `<div class="kbju-tag">${m.kbju}</div>` : ""}
-          </div>
-        `).join("")}
-      `;
-    }
-
-    function renderHoliday() {
+    function renderHolidayList() {
       const box = document.getElementById("holidayItems");
       box.innerHTML = HOLIDAY_PACK.map((item) => {
-        const price = getUnitPrice(item);
+        const price = getUnitPrice(item.basePrice);
         return `
-          <div class="item-row">
-            <div class="item-left">
-              <div class="item-icon">${getIconSvg(item.icon)}</div>
-              <div style="min-width:0;">
-                <div class="item-name">${item.name}</div>
-                <div class="item-brand">${item.brand}</div>
-              </div>
+          <div class="meal-card">
+            <div class="meal-top">
+              <span class="meal-name">${item.name}</span>
+              <strong>${formatTry(price)}</strong>
             </div>
-            <div class="item-price">${formatTry(price)}</div>
+            <div class="style-sub">${item.brand}</div>
           </div>
         `;
       }).join("");
     }
 
     function addHolidayPack() {
-      HOLIDAY_PACK.forEach((hItem) => {
-        const existing = state.basket.find((b) => b.id === hItem.id);
+      HOLIDAY_PACK.forEach((packItem) => {
+        const existing = state.basket.find((b) => b.id === packItem.id);
         if (existing) {
           existing.qty += 1;
         } else {
-          state.basket.push({ ...hItem, cat: "Мясо, птица, яйца и рыба", qty: 1, checked: false });
+          state.basket.push({ ...packItem, qty: 1, checked: false });
         }
       });
+      renderBasket();
+      updateSummary();
       switchTab("basket");
-      renderAll();
+      scrollToSection("basketSection");
     }
 
-    function switchTab(tab) {
-      const isBasket = tab === "basket";
-      document.getElementById("tabBasketBtn").classList.toggle("active", isBasket);
-      document.getElementById("tabHolidayBtn").classList.toggle("active", !isBasket);
-      document.getElementById("basketSection").classList.toggle("hidden", !isBasket);
-      document.getElementById("holidaySection").classList.toggle("hidden", isBasket);
+    function renderMenuPreview() {
+      const box = document.getElementById("menuPreviewBox");
+      if (!state.menuGenerated) {
+        box.innerHTML = "";
+        return;
+      }
+      const meals = MENU_BY_STYLE[state.style] || MENU_BY_STYLE["Смешанное (ТР + РФ)"];
+      box.innerHTML = `
+        <div class="cat-title">Пример меню (${state.style})</div>
+        ${meals.map((m) => `
+          <div class="meal-card">
+            <div class="meal-name">${m.title}</div>
+            ${state.showKbju ? `<div class="kbju-tag">${m.kbju}</div>` : ""}
+          </div>
+        `).join("")}
+      `;
     }
 
-    function scrollToSection(id) {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    function buildBasketAndMenu() {
+      state.menuGenerated = true;
+      const mult = state.days === 3 ? 0.7 : state.days === 7 ? 1.3 : 1.0;
+      const personsMult = state.persons === "8+" ? 2.2 : Number(state.persons) >= 6 ? 1.8 : Number(state.persons) >= 4 ? 1.4 : 1.0;
+      const targetSpend = state.budget * 0.85;
+      const baseSum = state.basket.reduce((s, item) => s + getUnitPrice(item.basePrice) * item.qty, 0);
+
+      if (baseSum > 0) {
+        const factor = Math.max(0.6, Math.min(2.5, (targetSpend / baseSum) * ((mult + personsMult) / 2)));
+        state.basket.forEach((item) => {
+          item.qty = Math.max(1, Math.round(item.qty * factor));
+        });
+      }
+
+      renderBasket();
+      renderMenuPreview();
+      updateSummary();
+      switchTab("basket");
+      scrollToSection("summarySection");
+    }
+
+    function updateSummary() {
+      const total = state.basket.reduce((sum, item) => sum + getUnitPrice(item.basePrice) * item.qty, 0);
+      const delta = state.budget - total;
+      const pct = state.budget > 0 ? Math.round((total / state.budget) * 100) : 0;
+      const isOver = total > state.budget;
+
+      document.getElementById("summaryHeading").textContent = `Ваша закупка в ${state.store}`;
+      document.getElementById("summaryMeta").textContent =
+        `Рассчитано: на ${state.days} дн. · ${state.persons} персон · ${state.style}`;
+      document.getElementById("totalBasket").textContent = formatTry(total);
+
+      const deltaEl = document.getElementById("budgetDelta");
+      deltaEl.textContent = delta >= 0 ? `+${formatTry(delta)}` : `-${formatTry(Math.abs(delta))}`;
+      deltaEl.style.color = isOver ? "#991B1B" : "#065F46";
+
+      document.getElementById("budgetPctText").textContent = `Использование бюджета (${pct}%)`;
+      const statusEl = document.getElementById("budgetStatusText");
+      statusEl.textContent = isOver ? "Превышен лимит" : "Укладываемся в лимит";
+      statusEl.className = isOver ? "bar-over" : "bar-ok";
+
+      const fillEl = document.getElementById("budgetProgress");
+      fillEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      fillEl.classList.toggle("over", isOver);
     }
 
     function sendBasketToTelegram() {
+      const total = state.basket.reduce((sum, item) => sum + getUnitPrice(item.basePrice) * item.qty, 0);
       const payload = {
         store: state.store,
         budget: state.budget,
+        total,
         days: state.days,
         persons: state.persons,
         style: state.style,
-        total: getBasketTotal(),
-        items: state.basket.map((i) => ({ name: i.name, qty: i.qty, price: getUnitPrice(i) * i.qty }))
+        prefs: state.prefs,
+        items: state.basket.map((i) => ({
+          id: i.id,
+          name: i.name,
+          qty: i.qty,
+          price: getUnitPrice(i.basePrice),
+          checked: i.checked
+        }))
       };
-   if (
-  window.Telegram &&
-  window.Telegram.WebApp &&
-  typeof window.Telegram.WebApp.sendData === "function"
-) {
-  window.Telegram.WebApp.sendData(JSON.stringify(payload));
-} else {
-  alert("Список сформирован для " + state.store);
-}
+
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(JSON.stringify(payload));
+      } else {
+        alert(`Список сформирован для ${state.store} (${state.basket.length} поз., ${formatTry(total)}). Откройте мини-приложение внутри Telegram для отправки в чат бота.`);
+      }
+    }
+
+    function renderAll() {
+      populateCatalogSelect();
       renderBasket();
+      renderHolidayList();
       renderMenuPreview();
-      renderHoliday();
+      updateSummary();
     }
 
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
-    }
-
-    renderAll();
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.Telegram && window.Telegram.WebApp) {
+        try {
+          window.Telegram.WebApp.ready();
+          window.Telegram.WebApp.expand();
+        } catch (_) {}
+      }
+      renderAll();
+    });
   </script>
 </body>
 </html>
