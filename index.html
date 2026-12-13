@@ -7,160 +7,198 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #f7f1e8;
-      --surface: #fffdf9;
-      --surface-soft: #f1e7da;
-      --ink: #2b211b;
-      --muted: #6e5d52;
-      --line: #e4d5c3;
-      --accent: #c85a32;
-      --accent-dark: #a54320;
-      --sage: #5c7c63;
-      --shadow: 0 8px 24px rgba(43, 33, 27, 0.06);
-      --radius: 16px;
+      --bg: #f6efe4;
+      --card: #fffdf9;
+      --soft: #efe4d6;
+      --soft-2: #e7f1ea;
+      --ink: #2a211b;
+      --muted: #6c5b50;
+      --line: #e2d2be;
+      --accent: #c9562b;
+      --accent-2: #a8401b;
+      --ok: #2e7d4f;
+      --warn: #b45309;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(42, 33, 27, 0.06);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 14px 14px 96px;
+      padding: 12px 12px 104px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.4;
+      line-height: 1.38;
     }
 
-    .app {
-      max-width: 640px;
+    .wrap {
+      max-width: 560px;
       margin: 0 auto;
     }
 
     .card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 15px;
       margin-bottom: 12px;
       box-shadow: var(--shadow);
     }
 
-    .header-top {
+    .top-head {
       display: flex;
       gap: 12px;
       align-items: center;
-      margin-bottom: 10px;
     }
 
-    .logo-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #d96b38, #b54722);
+    .app-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #dd6936, #b6431d);
       color: #fff;
-      font-weight: 700;
-      font-size: 20px;
       display: grid;
       place-items: center;
+      font-size: 22px;
       flex-shrink: 0;
     }
 
     h1 {
       margin: 0;
       font-size: 18px;
-      line-height: 1.25;
+      font-weight: 800;
     }
 
-    .subtitle {
+    .sub {
       margin: 3px 0 0;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
     }
 
-    .pill-row {
+    .badges {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
+      gap: 8px;
+      margin-top: 10px;
     }
 
-    .pill {
-      background: var(--surface-soft);
-      color: var(--ink);
+    .badge-bytes {
+      background: #e6f4ec;
+      color: var(--ok);
+      border: 1px solid #b9dfc8;
       border-radius: 999px;
       padding: 4px 10px;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 700;
     }
 
-    .section-title {
-      margin: 0 0 8px;
+    .badge-bytes.over {
+      background: #fdecec;
+      color: #b91c1c;
+      border-color: #f5b5b5;
+    }
+
+    .badge-soft {
+      background: var(--soft);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
+    }
+
+    .lbl {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--muted);
+      margin-bottom: 8px;
     }
 
-    .store-grid {
+    .lbl-val {
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 14px;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .stores {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
 
     .store-btn {
-      border: 1.5px solid var(--line);
-      border-radius: 12px;
+      border: 2px solid transparent;
+      border-radius: 14px;
       padding: 10px 8px;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 800;
       cursor: pointer;
       color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
-    .store-btn[data-store="Migros"] { background: linear-gradient(135deg, #f27a1a, #d85a08); }
-    .store-btn[data-store="Şok"] { background: linear-gradient(135deg, #f4b400, #d49400); color: #241908; }
-    .store-btn[data-store="A101"] { background: linear-gradient(135deg, #2196f3, #1565c0); }
-    .store-btn[data-store="CarrefourSA"] { background: linear-gradient(135deg, #e53935, #1e88e5); }
-    .store-btn[data-store="BIM"] { background: linear-gradient(135deg, #8e24aa, #5e35b1); }
+    .store-btn[data-store="Migros"] { background: linear-gradient(135deg, #ff7b1c, #e25808); }
+    .store-btn[data-store="Şok"] { background: linear-gradient(135deg, #ffd21f, #eab308); color: #261b08; }
+    .store-btn[data-store="A101"] { background: linear-gradient(135deg, #1da1f2, #0b74d1); }
+    .store-btn[data-store="CarrefourSA"] { background: linear-gradient(135deg, #ef4444, #2563eb); grid-column: span 2; }
+    .store-btn[data-store="BIM"] { background: linear-gradient(135deg, #a855f7, #7e22ce); }
 
     .store-btn.active {
-      outline: 3px solid var(--ink);
+      border-color: var(--ink);
+      box-shadow: 0 0 0 2px #fff, 0 6px 14px rgba(0, 0, 0, 0.16);
       transform: translateY(-1px);
     }
 
-    .budget-input {
+    .mt { margin-top: 14px; }
+
+    .num-input {
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid var(--line);
-      background: var(--surface-soft);
-      font-size: 16px;
+      background: #faf5ee;
+      font-size: 15px;
       font-weight: 700;
       color: var(--ink);
-      margin-bottom: 8px;
     }
 
-    .chip-row {
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin: 10px 0 6px;
+      cursor: pointer;
+    }
+
+    .row-chips {
       display: flex;
-      flex-wrap: wrap;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .chip {
-      border: 1px solid var(--line);
-      background: var(--surface-soft);
-      color: var(--ink);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
       flex: 1;
-      min-width: 68px;
+      min-width: 64px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #faf5ee;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
       text-align: center;
     }
 
@@ -175,129 +213,287 @@
       align-items: center;
       justify-content: space-between;
       border: 1px solid var(--line);
-      background: var(--surface-soft);
-      border-radius: 12px;
+      background: #faf5ee;
+      border-radius: 14px;
       padding: 6px 10px;
     }
 
     .stepper button {
-      width: 34px;
+      width: 38px;
       height: 34px;
       border-radius: 10px;
       border: 1px solid var(--line);
-      background: var(--surface);
+      background: var(--card);
       font-size: 18px;
       font-weight: 700;
       color: var(--ink);
       cursor: pointer;
     }
 
-    select {
+    select, .mini-input {
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid var(--line);
-      background: var(--surface-soft);
+      background: #faf5ee;
       color: var(--ink);
       font-size: 14px;
       font-weight: 600;
     }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .tab-btn {
-      padding: 10px 8px;
+    .info-banner {
+      margin-top: 8px;
+      background: var(--soft-2);
+      color: #244734;
       border-radius: 12px;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 13px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .kbju-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .kbju-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kbju-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .auto-pill {
+      background: var(--soft);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
       font-weight: 700;
+      color: var(--muted);
+    }
+
+    .reset-link {
+      display: inline-block;
+      margin: 6px 0 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: none;
+      border: none;
+      padding: 0;
       cursor: pointer;
+      text-decoration: underline;
     }
 
-    .tab-btn.active {
-      background: var(--ink);
-      color: #fff;
-      border-color: var(--ink);
-    }
-
-    .item-row {
+    .kcal-wrap {
+      position: relative;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--line);
     }
 
-    .item-row:last-child {
-      border-bottom: none;
-    }
-
-    .item-name {
-      font-size: 14px;
+    .kcal-unit {
+      position: absolute;
+      right: 12px;
+      font-size: 13px;
+      color: var(--muted);
       font-weight: 600;
     }
 
-    .item-meta {
-      font-size: 12px;
-      color: var(--muted);
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
     }
 
-    .qty-box {
+    .macro-col label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+
+    .pct-row {
       display: flex;
       align-items: center;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .pct-row span {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .bar-3 {
+      display: flex;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--soft);
+      margin-top: 8px;
+    }
+
+    .bar-p { background: #3b82f6; }
+    .bar-f { background: #e06d3b; }
+    .bar-c { background: #4d9b6a; }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--soft);
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .sum-big {
+      font-size: 28px;
+      font-weight: 900;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rem-ok { font-size: 13px; font-weight: 700; color: var(--ok); }
+    .rem-over { font-size: 13px; font-weight: 700; color: #b91c1c; }
+
+    .prog-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--soft);
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2e7d4f, #4ea86d);
+      transition: width 0.2s ease;
+    }
+
+    .prog-fill.over {
+      background: linear-gradient(90deg, #dc2626, #ef4444);
+    }
+
+    .cat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .prod-row {
+      display: flex;
+      gap: 10px;
+      padding: 11px 0;
+      border-top: 1px solid var(--line);
+      align-items: flex-start;
+    }
+
+    .prod-row:first-of-type { border-top: none; }
+
+    .chk {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--accent);
+      margin-top: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .prod-main { flex: 1; min-width: 0; }
+    .prod-title { font-size: 14px; font-weight: 800; }
+    .prod-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .prod-alt { font-size: 11.5px; color: var(--ok); margin-top: 3px; font-weight: 600; }
+
+    .prod-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
       gap: 6px;
       flex-shrink: 0;
     }
 
-    .qty-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #faf5ee;
       border: 1px solid var(--line);
-      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 2px 6px;
+    }
+
+    .qty-ctrl button {
+      border: none;
+      background: none;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
+      color: var(--ink);
+      padding: 2px 4px;
     }
 
-    .recipe-card {
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--surface-soft);
-      margin-bottom: 8px;
+    .line-price { font-size: 14px; font-weight: 800; }
+
+    .recipe-item {
+      padding: 11px;
+      border-radius: 14px;
+      background: #faf5ee;
+      border: 1px solid var(--line);
+      margin-bottom: 10px;
     }
 
-    .recipe-title {
-      font-weight: 700;
-      font-size: 14px;
-    }
+    .recipe-item:last-child { margin-bottom: 0; }
+    .recipe-name { font-size: 14px; font-weight: 800; }
+    .recipe-meta { font-size: 12px; color: var(--accent); font-weight: 700; margin: 2px 0 5px; }
+    .recipe-text { font-size: 12.5px; color: var(--muted); }
 
-    .recipe-desc {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .footer-bar {
+    .bottom-bar {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      background: var(--surface);
+      background: var(--card);
       border-top: 1px solid var(--line);
-      padding: 10px 14px;
-      box-shadow: 0 -6px 20px rgba(43, 33, 27, 0.08);
+      padding: 10px 12px;
+      box-shadow: 0 -6px 20px rgba(42, 33, 27, 0.08);
+      z-index: 20;
     }
 
-    .footer-inner {
-      max-width: 640px;
+    .bottom-inner {
+      max-width: 560px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -305,146 +501,437 @@
       gap: 10px;
     }
 
-    .footer-summary {
-      font-size: 12px;
-    }
+    .b-total { font-size: 15px; font-weight: 900; }
+    .b-sub { font-size: 11.5px; color: var(--muted); }
 
-    .footer-total {
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .send-btn {
+    .btn-send {
       border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 13px;
-      font-weight: 700;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      font-weight: 800;
       color: #fff;
+      background: linear-gradient(90deg, #e56b2b, #c94735, #4f8a63);
       cursor: pointer;
-      background: linear-gradient(90deg, #e56b2b, #c84b31, #5c7c63);
-      flex-shrink: 0;
-    }
-
-    #payloadMeta {
-      margin-top: 6px;
-      font-size: 11px;
-      color: var(--muted);
-      text-align: center;
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="wrap">
     <div class="card">
-      <div class="header-top">
-        <div class="logo-badge">SC</div>
+      <div class="top-head">
+        <div class="app-icon">🛒</div>
         <div>
           <h1>SepetChef · Корзина и меню</h1>
-          <p class="subtitle" id="headerSub">Магазин Migros · 5 дн. · на 2 чел.</p>
+          <div class="sub" id="topSub">Магазин Migros · 5 дн. · на 2 чел. · РФ + ТР (микс)</div>
         </div>
       </div>
-      <div class="pill-row">
-        <span class="pill" id="pillBudget">Бюджет: 2500 ₺</span>
-        <span class="pill" id="pillKbju">~1980 ккал / день</span>
-        <span class="pill" id="pillStyle">РФ + ТР (микс)</span>
+      <div class="badges">
+        <span class="badge-bytes" id="byteBadge">0 / 4096 байт</span>
+        <span class="badge-soft" id="modeBadge">Режим: Telegram / Превью</span>
       </div>
     </div>
 
     <div class="card">
-      <div class="section-title">Магазин</div>
-      <div class="store-grid" id="storeGrid">
-        <button type="button" class="store-btn active" data-store="Migros">Migros</button>
-        <button type="button" class="store-btn" data-store="Şok">Şok</button>
-        <button type="button" class="store-btn" data-store="A101">A101</button>
-        <button type="button" class="store-btn" data-store="CarrefourSA">CarrefourSA</button>
-        <button type="button" class="store-btn" data-store="BIM">BIM</button>
+      <div class="lbl">МАГАЗИН (TÜRKİYE · TRY ₺)</div>
+      <div class="stores" id="storeBtns">
+        <button type="button" class="store-btn active" data-store="Migros">🧡 Migros</button>
+        <button type="button" class="store-btn" data-store="Şok">💛 Şok</button>
+        <button type="button" class="store-btn" data-store="A101">💙 A101</button>
+        <button type="button" class="store-btn" data-store="CarrefourSA">❤️💙 CarrefourSA</button>
+        <button type="button" class="store-btn" data-store="BIM">💜 BIM</button>
       </div>
 
-      <div class="section-title" style="margin-top: 14px;">Бюджет (₺)</div>
-      <input type="number" id="budgetInput" class="budget-input" min="200" max="50000" step="50" value="2500" />
-      <div class="chip-row" id="budgetPresets">
-        <button type="button" class="chip" data-budget="1000">1000</button>
-        <button type="button" class="chip" data-budget="1500">1500</button>
-        <button type="button" class="chip active" data-budget="2500">2500</button>
-        <button type="button" class="chip" data-budget="4000">4000</button>
+      <div class="lbl mt">
+        <span>БЮДЖЕТ (₺)</span>
+        <span class="lbl-val" id="budgetLabel">2 500 ₺</span>
+      </div>
+      <input type="number" id="budgetNum" class="num-input" min="300" max="30000" step="50" value="2500" />
+      <input type="range" id="budgetRange" min="500" max="10000" step="50" value="2500" />
+      <div class="row-chips" id="budgetPresets">
+        <button type="button" class="chip" data-b="1000">1000</button>
+        <button type="button" class="chip" data-b="1500">1500</button>
+        <button type="button" class="chip active" data-b="2500">2500</button>
+        <button type="button" class="chip" data-b="4000">4000</button>
       </div>
 
-      <div class="section-title" style="margin-top: 14px;">Дней меню</div>
-      <div class="chip-row" id="daysRow">
-        <button type="button" class="chip" data-days="3">3 дн.</button>
-        <button type="button" class="chip active" data-days="5">5 дн.</button>
-        <button type="button" class="chip" data-days="7">7 дн.</button>
+      <div class="lbl mt">ДНЕЙ МЕНЮ</div>
+      <div class="row-chips" id="daysRow">
+        <button type="button" class="chip" data-d="3">3 дн.</button>
+        <button type="button" class="chip active" data-d="5">5 дн.</button>
+        <button type="button" class="chip" data-d="7">7 дн.</button>
       </div>
 
-      <div class="section-title" style="margin-top: 14px;">Персон / гостей</div>
+      <div class="lbl mt">ПЕРСОН / ГОСТЕЙ</div>
       <div class="stepper">
         <button type="button" id="decPersons">−</button>
-        <strong id="personsLabel">2 чел.</strong>
+        <strong id="personsText">2 чел.</strong>
         <button type="button" id="incPersons">+</button>
       </div>
 
-      <div class="section-title" style="margin-top: 14px;">Стиль кухни / формат стола</div>
-      <select id="styleSelect">
+      <div class="lbl mt">СТИЛЬ КУХНИ / ФОРМАТ СТОЛА</div>
+      <select id="cuisineSelect">
         <option value="РФ + ТР (микс)" selected>РФ + ТР (микс)</option>
-        <option value="Привычная домашняя (РФ)">Привычная домашняя (РФ)</option>
-        <option value="Турецкая классика">Турецкая классика</option>
-        <option value="Праздничный стол">Праздничный стол</option>
+        <option value="Русская домашняя (РФ)">Русская домашняя (РФ)</option>
+        <option value="Турецкая кухня (ТР)">Турецкая кухня (ТР)</option>
       </select>
 
-      <div class="section-title" style="margin-top: 14px;">Рацион / ограничения</div>
-      <div class="chip-row" id="prefsRow">
-        <button type="button" class="chip" data-pref="high_protein">Больше белка</button>
-        <button type="button" class="chip" data-pref="light">Лёгкое меню</button>
-        <button type="button" class="chip" data-pref="fast">Быстро до 25 мин</button>
+      <div class="lbl mt">РАЦИОН / ОГРАНИЧЕНИЯ</div>
+      <select id="dietSelect">
+        <option value="balance" selected>Баланс (стандарт)</option>
+        <option value="protein">Высокий белок</option>
+        <option value="light">Лёгкий / дефицит</option>
+      </select>
+      <div class="info-banner" id="dietNote">
+        Сбалансированный рацион: белки, жиры и углеводы в привычной пропорции.
+      </div>
+
+      <div class="kbju-box">
+        <div class="kbju-head">
+          <div class="kbju-title">🎯 СУТОЧНАЯ НОРМА ККАЛ И БЖУ (НА 1 ЧЕЛ./ДЕНЬ)</div>
+          <span class="auto-pill" id="autoPill">Авто (1980 ккал)</span>
+        </div>
+        <button type="button" class="reset-link" id="resetKbjuBtn">Сбросить норму рациона</button>
+
+        <div class="lbl">Калории (ккал/день)</div>
+        <div class="kcal-wrap">
+          <input type="number" id="kcalInput" class="num-input" min="900" max="5000" step="10" value="1980" />
+          <span class="kcal-unit">ккал</span>
+        </div>
+        <div class="row-chips mt" id="kcalPresets">
+          <button type="button" class="chip" data-k="1400">1400</button>
+          <button type="button" class="chip" data-k="1600">1600</button>
+          <button type="button" class="chip" data-k="1800">1800</button>
+          <button type="button" class="chip" data-k="2200">2200</button>
+        </div>
+
+        <div class="sub mt"><strong>БЖУ в граммах (г) и долях (%)</strong> — синхронизированы между собой</div>
+        <div class="sub" id="macroCheckText">Б×4+Ж×9+У×4 = 1980 ккал</div>
+
+        <div class="macro-grid">
+          <div class="macro-col">
+            <label>Белки Б (г)</label>
+            <input type="number" id="pGrams" class="mini-input" min="0" max="400" value="124" />
+            <div class="pct-row">
+              <input type="number" id="pPct" class="mini-input" min="0" max="100" value="25" />
+              <span>%</span>
+            </div>
+          </div>
+          <div class="macro-col">
+            <label>Жиры Ж (г)</label>
+            <input type="number" id="fGrams" class="mini-input" min="0" max="300" value="66" />
+            <div class="pct-row">
+              <input type="number" id="fPct" class="mini-input" min="0" max="100" value="30" />
+              <span>%</span>
+            </div>
+          </div>
+          <div class="macro-col">
+            <label>Углеводы У (г)</label>
+            <input type="number" id="cGrams" class="mini-input" min="0" max="600" value="223" />
+            <div class="pct-row">
+              <input type="number" id="cPct" class="mini-input" min="0" max="100" value="45" />
+              <span>%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub mt" style="display:flex;justify-content:space-between;gap:8px;">
+          <span id="balanceLabel">Баланс Б / Ж / У: 25% / 30% / 45%</span>
+          <span id="balanceStatus" style="color:var(--ok);font-weight:700;">Совпадает с целью</span>
+        </div>
+        <div class="bar-3">
+          <div class="bar-p" id="barP" style="width:25%"></div>
+          <div class="bar-f" id="barF" style="width:30%"></div>
+          <div class="bar-c" id="barC" style="width:45%"></div>
+        </div>
       </div>
     </div>
 
-    <div class="tabs">
-      <button type="button" class="tab-btn active" data-tab="basket">Корзина</button>
-      <button type="button" class="tab-btn" data-tab="recipes">Меню и рецепты</button>
-      <button type="button" class="tab-btn" data-tab="kbju">КБЖУ</button>
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" data-view="basket">🛒 Корзина</button>
+      <button type="button" class="mode-btn" data-view="recipes">🍽 Меню и рецепты</button>
     </div>
 
-    <div class="card" id="tabContent"></div>
+    <div class="card">
+      <div class="lbl">СУММА ВЫБРАННЫХ ПРОДУКТОВ</div>
+      <div class="sum-big">
+        <span id="sumSpent">0 ₺</span>
+        <span id="sumRem" class="rem-ok">Остаток 2 500 ₺</span>
+      </div>
+      <div class="sub mt">Лимит бюджета</div>
+      <div style="font-size:20px;font-weight:800;" id="sumLimit">2 500 ₺</div>
+      <div class="prog-track">
+        <div class="prog-fill" id="budgetBar" style="width:0%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);">
+        <span id="checkedCount">Отмечено товаров: 0 из 0</span>
+        <span id="budgetPct" style="font-weight:700;">0% бюджета</span>
+      </div>
+    </div>
+
+    <div id="dynamicSection"></div>
   </div>
 
-  <div class="footer-bar">
-    <div class="footer-inner">
-      <div class="footer-summary">
-        <div class="footer-total" id="footerTotal">0 ₺ · 0 поз.</div>
-        <div class="item-meta" id="footerSub">Migros · 2 чел.</div>
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div>
+        <div class="b-total" id="botTotal">0 ₺ · 0 поз.</div>
+        <div class="b-sub" id="botSub">Migros · 5 дн. · 2 чел.</div>
       </div>
-      <button type="button" class="send-btn" id="sendBotBtn">Отправить список в чат бота</button>
+      <button type="button" class="btn-send" id="sendBtn">📤 Отправить список в чат бота</button>
     </div>
-    <div id="payloadMeta">Payload v2: 0/4096 B</div>
   </div>
 
   <script>
-    const TELEGRAM_SEND_DATA_MAX_BYTES = 4096;
+    const MAX_BYTES = 4096;
 
-    const CATALOG = [
-      { id: 1, name: "Tavuk Göğsü (Филе куриной грудки)", cat: "Мясо", price: 254, kcal: 120, b: 23, j: 2, u: 0, qty: 1 },
-      { id: 2, name: "Yumurta (Яйца 15 шт.)", cat: "Яйца и молочка", price: 135, kcal: 155, b: 13, j: 11, u: 1, qty: 1 },
-      { id: 3, name: "Beyaz Peynir (Белый сыр)", cat: "Яйца и молочка", price: 185, kcal: 240, b: 14, j: 19, u: 2, qty: 1 },
-      { id: 4, name: "Pirinç (Рис для гарнира)", cat: "Бакалея", price: 95, kcal: 350, b: 7, j: 1, u: 78, qty: 1 },
-      { id: 5, name: "Domates & Salatalık (Томаты и огурцы)", cat: "Овощи", price: 110, kcal: 22, b: 1, j: 0, u: 4, qty: 2 },
-      { id: 6, name: "Zeytinyağı (Оливковое масло)", cat: "Бакалея", price: 290, kcal: 884, b: 0, j: 100, u: 0, qty: 0 },
-      { id: 7, name: "Somon / Balık (Рыба)", cat: "Рыба", price: 340, kcal: 205, b: 21, j: 13, u: 0, qty: 0 }
-    ];
-
-    const RECIPES = [
-      { title: "Куриное филе с рисом и свежими овощами", desc: "Универсальный обед/ужин на 20–25 минут, хорошо держит норму белка." },
-      { title: "Омлет с белым сыром и томатами", desc: "Сытный завтрак в турецко-домашнем стиле за 10 минут." },
-      { title: "Салат с огурцами, томатами и маслом", desc: "Лёгкий гарнир к основному блюду без лишних калорий." }
-    ];
-
-    const STORE_MULTIPLIER = {
+    const STORE_FACTOR = {
       Migros: 1.0,
-      Şok: 0.92,
-      A101: 0.9,
-      CarrefourSA: 1.04,
-      BIM: 0.89
+      Şok: 0.91,
+      A101: 0.89,
+      CarrefourSA: 1.03,
+      BIM: 0.88
+    };
+
+    const DIET_CONFIG = {
+      balance: {
+        note: "Сбалансированный рацион: белки, жиры и углеводы в привычной пропорции.",
+        kcal: 1980,
+        pPct: 25,
+        fPct: 30,
+        cPct: 45
+      },
+      protein: {
+        note: "Увеличенная доля белка для сытости и поддержания мышц.",
+        kcal: 2050,
+        pPct: 35,
+        fPct: 25,
+        cPct: 40
+      },
+      light: {
+        note: "Более лёгкое меню с акцентом на овощи, постный белок и контроль калорий.",
+        kcal: 1650,
+        pPct: 30,
+        fPct: 25,
+        cPct: 45
+      }
+    };
+
+    // Базовые товары турецкого рынка + аналоги по магазинам и стилю кухни
+    const PRODUCTS_DB = [
+      {
+        id: "tavuk_gogus",
+        cat: "Мясо, птица, рыба и яйца",
+        unitLabel: "1 кг · Beyaz Et",
+        basePrice: 269,
+        defaultQty: 1,
+        checked: true,
+        cuisine: "all",
+        names: {
+          "РФ + ТР (микс)": "Tavuk Göğsü (Филе куриной грудки)",
+          "Русская домашняя (РФ)": "Куриное филе грудки (Tavuk Göğsü)",
+          "Турецкая кухня (ТР)": "Tavuk Göğsü (Куриная грудка)"
+        },
+        altByStore: {
+          Migros: "Аналог: Banvit / Şenpiliç Göğüs",
+          Şok: "Аналог: Piliç Göğüs (Şok)",
+          A101: "Аналог: Tavuk Göğsü (A101)",
+          CarrefourSA: "Аналог: Carrefour Tavuk Göğsü",
+          BIM: "Аналог: Piliç Göğsü (BİM)"
+        }
+      },
+      {
+        id: "dana_kusbasi",
+        cat: "Мясо, птица, рыба и яйца",
+        unitLabel: "1 кг · Kasap",
+        basePrice: 580,
+        defaultQty: 1,
+        checked: true,
+        cuisine: "all",
+        names: {
+          "РФ + ТР (микс)": "Dana Kuşbaşı (Говядина кусочками)",
+          "Русская домашняя (РФ)": "Говядина для тушения (Dana Kuşbaşı)",
+          "Турецкая кухня (ТР)": "Dana Kuşbaşı (Кусочки говядины)"
+        },
+        altByStore: {
+          Migros: "Аналог: Dana Sotelik / Kıyma",
+          Şok: "Аналог: Dana Kuşbaşı (Şok)",
+          A101: "Аналог: Dana Kuşbaşı (A101)",
+          CarrefourSA: "Аналог: Kasap Dana Kuşbaşı",
+          BIM: "Аналог: Dana Kuşbaşı (BİM)"
+        }
+      },
+      {
+        id: "yumurta",
+        cat: "Мясо, птица, рыба и яйца",
+        unitLabel: "15 шт. · Kahvaltı",
+        basePrice: 105,
+        defaultQty: 1,
+        checked: true,
+        cuisine: "all",
+        names: {
+          "РФ + ТР (микс)": "Yumurta (Яйца 15 шт.)",
+          "Русская домашняя (РФ)": "Яйца куриные 15 шт. (Yumurta)",
+          "Турецкая кухня (ТР)": "Gezen / Kafes Yumurta 15'li"
+        },
+        altByStore: {
+          Migros: "Аналог: Migros Yumurta 15'li",
+          Şok: "Аналог: Yumurta 15'li (Şok)",
+          A101: "Аналог: Yumurta 15'li (A101)",
+          CarrefourSA: "Аналог: Carrefour Yumurta 15'li",
+          BIM: "Аналог: Yumurta 15'li (BİM)"
+        }
+      },
+      {
+        id: "somon_levrek",
+        cat: "Мясо, птица, рыба и яйца",
+        unitLabel: "500 г · Balık",
+        basePrice: 320,
+        defaultQty: 1,
+        checked: true,
+        cuisine: "all",
+        names: {
+          "РФ + ТР (микс)": "Somon / Levrek Fileto (Рыба)",
+          "Русская домашняя (РФ)": "Филе рыбы / лосось (Somon / Levrek)",
+          "Турецкая кухня (ТР)": "Levrek / Somon Fileto"
+        },
+        altByStore: {
+          Migros: "Аналог: Levrek или Hamsi (по сезону)",
+          Şok: "Аналог: Dondurulmuş Balık / Somon",
+          A101: "Аналог: Balık Fileto / Ton Balığı",
+          CarrefourSA: "Аналог: Somon / Çupra Fileto",
+          BIM: "Аналог: Balık / Konserve Ton"
+        }
+      },
+      {
+        id: "beyaz_peynir",
+        cat: "Молочные и сыры",
+        unitLabel: "500 г · Peynir",
+        basePrice: 165,
+        defaultQty: 1,
+        checked: true,
+        cuisine: "all",
+        names: {
+          "РФ + ТР (микс)": "Beyaz Peynir (Белый сыр / брынза)",
+          "Русская домашняя (РФ)": "Сыр рассольный / творожный аналог",
+          "Турецкая кухня (ТР)": "Süzme / Beyaz Peynir"
+        },
+        altByStore: {
+          Migros: "Аналог: Sütaş / İçim Beyaz Peynir",
+          Şok: "Аналог: Mis Beyaz Peynir",
+          A101: "Аналог: Birkahve / İçim Peynir",
+          CarrefourSA: "Аналог: Carrefour Beyaz Peynir",
+          BIM: "Аналог: İçim / Aknaz Beyaz Peynir"
+        }
+      },
+      {
+        id: "pirinc_bulgur",
+        cat: "Крупы и бакалея",
+        unitLabel: "1 кг · Bakliyat",
+        basePrice: 78,
+        defaultQty: 1,
+        checked: true,
+        cuisine: "all",
+        names: {
+          "РФ + ТР (микс)": "Pirinç / Bulgur (Рис или булгур)",
+          "Русская домашняя (РФ)": "Рис / гречка (аналог Pirinç)",
+          "Турецкая кухня (ТР)": "Osmancık Pirinç / Pilavlık Bulgur"
+        },
+        altByStore: {
+          Migros: "Аналог: Yayla / Migros Pirinç",
+          Şok: "Аналог: Piyale Pirinç / Bulgur",
+          A101: "Аналог: Yöremce Pirinç / Bulgur",
+          CarrefourSA: "Аналог: Carrefour Pirinç / Bulgur",
+          BIM: "Аналог: Saban Pirinç / Bulgur"
+        }
+      },
+      {
+        id: "domates_salatalik",
+        cat: "Овощи и зелень",
+        unitLabel: "1.5 кг · Sebze",
+        basePrice: 92,
+        defaultQty: 1,
+        checked: true,
+        cuisine: "all",
+        names: {
+          "РФ + ТР (микс)": "Domates & Salatalık (Томаты и огурцы)",
+          "Русская домашняя (РФ)": "Помидоры и огурцы на салат",
+          "Турецкая кухня (ТР)": "Domates, Salatalık ve Biber"
+        },
+        altByStore: {
+          Migros: "Аналог: Salkım Domates & Çengelköy",
+          Şok: "Аналог: Sera Domates & Salatalık",
+          A101: "Аналог: Domates & Salatalık (A101)",
+          CarrefourSA: "Аналог: Domates & Salatalık (Carrefour)",
+          BIM: "Аналог: Domates & Salatalık (BİM)"
+        }
+      },
+      {
+        id: "zeytinyagi",
+        cat: "Крупы и бакалея",
+        unitLabel: "1 л · Yağ",
+        basePrice: 285,
+        defaultQty: 1,
+        checked: true,
+        cuisine: "all",
+        names: {
+          "РФ + ТР (микс)": "Zeytinyağı / Ayçiçek (Масло)",
+          "Русская домашняя (РФ)": "Подсолнечное / оливковое масло",
+          "Турецкая кухня (ТР)": "Sızma Zeytinyağı"
+        },
+        altByStore: {
+          Migros: "Аналог: Komili / Tariş / Migros Yağ",
+          Şok: "Аналог: Evin Ayçiçek / Zeytinyağı",
+          A101: "Аналог: Vera / Yudum Yağ",
+          CarrefourSA: "Аналог: Carrefour Zeytinyağı",
+          BIM: "Аналог: Sırım / Saban Yağ"
+        }
+      }
+    ];
+
+    const RECIPES_BY_CUISINE = {
+      "РФ + ТР (микс)": [
+        {
+          title: "Куриное филе с рисом и турецким салатом",
+          meta: "25 мин · Универсальный обед/ужин",
+          text: "Обжарь куриное филе с луком и специями, подай с рассыпчатым рисом и свежими томатами/огурцами."
+        },
+        {
+          title: "Омлет с белым сыром и зеленью",
+          meta: "10 мин · Завтрак",
+          text: "Взбей яйца, добавь кусочки Beyaz Peynir и зелень — быстро и сытно."
+        },
+        {
+          title: "Говядина тушёная с овощами и гарниром",
+          meta: "45 мин · Основное блюдо",
+          text: "Протуши Dana Kuşbaşı с томатами, луком и специями до мягкости."
+        }
+      ],
+      "Русская домашняя (РФ)": [
+        {
+          title: "Домашний гуляш из говядины с гарниром",
+          meta: "40 мин · Классика РФ",
+          text: "Кусочки говядины тушатся в томатно-луковом соусе до нежности."
+        },
+        {
+          title: "Куриные кусочки на сковороде с гарниром",
+          meta: "20 мин · Быстрый ужин",
+          text: "Нежное куриное филе с гарниром и свежим овощным салатом."
+        }
+      ],
+      "Турецкая кухня (ТР)": [
+        {
+          title: "Tavuk Sote с pilav и çoban salata",
+          meta: "25 мин · Турецкая классика",
+          text: "Курица соте с перцем и томатами, гарнир из риса/булгура и салат."
+        },
+        {
+          title: "Peynirli Yumurta (яичница с сыром)",
+          meta: "10 мин · Турецкий завтрак",
+          text: "Тёплый завтрак с белым сыром и свежими овощами."
+        }
+      ]
     };
 
     const state = {
@@ -452,240 +939,303 @@
       budget: 2500,
       days: 5,
       persons: 2,
-      style: "РФ + ТР (микс)",
-      prefs: [],
-      tab: "basket",
-      basket: CATALOG.map((item) => ({ ...item }))
+      cuisine: "РФ + ТР (микс)",
+      diet: "balance",
+      view: "basket",
+      kcal: 1980,
+      pGrams: 124,
+      fGrams: 66,
+      cGrams: 223,
+      pPct: 25,
+      fPct: 30,
+      cPct: 45,
+      items: PRODUCTS_DB.map((p) => ({ ...p, qty: p.defaultQty }))
     };
 
-    function getItemPrice(item) {
-      const mult = STORE_MULTIPLIER[state.store] ?? 1;
-      return Math.round((Number(item.price) || 0) * mult);
+    function getUnitPrice(item) {
+      const f = STORE_FACTOR[state.store] ?? 1;
+      return Math.round((Number(item.basePrice) || 0) * f);
     }
 
-    function getSafeBasketTotal() {
-      return state.basket.reduce((sum, item) => {
-        const qty = Math.max(0, Number(item.qty) || 0);
-        return sum + getItemPrice(item) * qty;
-      }, 0);
+    function getItemDisplayName(item) {
+      return item.names[state.cuisine] || item.names["РФ + ТР (микс)"];
     }
 
-    function getUtf8ByteLength(str) {
+    function getSelectedItems() {
+      return state.items.filter((i) => i.checked && (Number(i.qty) || 0) > 0);
+    }
+
+    function getTotalSpent() {
+      return getSelectedItems().reduce((acc, item) => acc + getUnitPrice(item) * item.qty, 0);
+    }
+
+    function syncMacrosFromKcalAndPct() {
+      const kcal = Math.max(0, Number(state.kcal) || 0);
+      const pPct = Math.max(0, Number(state.pPct) || 0);
+      const fPct = Math.max(0, Number(state.fPct) || 0);
+      const cPct = Math.max(0, Number(state.cPct) || 0);
+
+      state.pGrams = Math.round((kcal * (pPct / 100)) / 4);
+      state.fGrams = Math.round((kcal * (fPct / 100)) / 9);
+      state.cGrams = Math.round((kcal * (cPct / 100)) / 4);
+    }
+
+    function syncPctFromGrams() {
+      const kcal = Math.max(1, Number(state.kcal) || 1980);
+      const pKcal = (Number(state.pGrams) || 0) * 4;
+      const fKcal = (Number(state.fGrams) || 0) * 9;
+      const cKcal = (Number(state.cGrams) || 0) * 4;
+
+      state.pPct = Math.round((pKcal / kcal) * 100);
+      state.fPct = Math.round((fKcal / kcal) * 100);
+      state.cPct = Math.round((cKcal / kcal) * 100);
+    }
+
+    function applyDietAuto(dietKey) {
+      const cfg = DIET_CONFIG[dietKey] || DIET_CONFIG.balance;
+      state.diet = dietKey;
+      state.kcal = cfg.kcal;
+      state.pPct = cfg.pPct;
+      state.fPct = cfg.fPct;
+      state.cPct = cfg.cPct;
+      syncMacrosFromKcalAndPct();
+    }
+
+    function utf8Bytes(str) {
       if (typeof TextEncoder !== "undefined") {
         return new TextEncoder().encode(String(str ?? "")).length;
       }
       return unescape(encodeURIComponent(String(str ?? ""))).length;
     }
 
-    function buildCompactBotPayload() {
-      const activeItems = state.basket
-        .filter((item) => (Number(item.qty) || 0) > 0)
-        .map((item) => ({
-          id: item.id,
-          name: String(item.name || "").slice(0, 36),
-          qty: Number(item.qty) || 1,
-          price: getItemPrice(item)
-        }));
+    function buildPayload() {
+      const compactItems = getSelectedItems().map((item) => ({
+        id: item.id,
+        name: getItemDisplayName(item).slice(0, 34),
+        qty: item.qty,
+        price: getUnitPrice(item)
+      }));
 
-      const basePayload = {
+      const payload = {
         app: "SepetChef",
-        ver: "v2",
+        v: 2,
         store: state.store,
-        budget: Number(state.budget) || 0,
-        total: getSafeBasketTotal(),
-        days: Number(state.days) || 5,
-        persons: Number(state.persons) || 2,
-        style: state.style,
-        prefs: state.prefs,
-        items: activeItems
+        budget: state.budget,
+        total: getTotalSpent(),
+        days: state.days,
+        persons: state.persons,
+        cuisine: state.cuisine,
+        diet: state.diet,
+        kcal: state.kcal,
+        bju: [state.pGrams, state.fGrams, state.cGrams],
+        items: compactItems
       };
 
-      const compactItems = [...basePayload.items];
-      let trimmed = false;
-      let payloadObj = { ...basePayload, items: compactItems };
-      let jsonStr = JSON.stringify(payloadObj);
-
-      while (getUtf8ByteLength(jsonStr) > TELEGRAM_SEND_DATA_MAX_BYTES && compactItems.length > 0) {
-        compactItems.pop();
-        trimmed = true;
-        payloadObj = { ...basePayload, items: compactItems, trimmed: true };
-        jsonStr = JSON.stringify(payloadObj);
+      let json = JSON.stringify(payload);
+      while (utf8Bytes(json) > MAX_BYTES && payload.items.length > 0) {
+        payload.items.pop();
+        json = JSON.stringify(payload);
       }
-
-      if (getUtf8ByteLength(jsonStr) > TELEGRAM_SEND_DATA_MAX_BYTES) {
-        payloadObj = {
-          app: "SepetChef",
-          ver: "v2",
-          store: String(basePayload.store).slice(0, 16),
-          budget: basePayload.budget,
-          total: basePayload.total,
-          days: basePayload.days,
-          persons: basePayload.persons,
-          items: [],
-          trimmed: true
-        };
-        jsonStr = JSON.stringify(payloadObj);
-      }
-
-      return {
-        payload: payloadObj,
-        json: jsonStr,
-        bytes: getUtf8ByteLength(jsonStr),
-        keptItems: compactItems.length,
-        totalItems: activeItems.length,
-        trimmed
-      };
+      return { payload, json, bytes: utf8Bytes(json) };
     }
 
-    function updatePayloadMetaPreview() {
-      const metaEl = document.getElementById("payloadMeta");
-      if (!metaEl) return;
-      const info = buildCompactBotPayload();
-      const trimSuffix = info.trimmed ? " · trimmed" : "";
-      metaEl.textContent = `Payload v2: ${info.bytes}/${TELEGRAM_SEND_DATA_MAX_BYTES} B · поз.: ${info.keptItems}/${info.totalItems}${trimSuffix}`;
-    }
+    function renderDynamicSection() {
+      const host = document.getElementById("dynamicSection");
+      if (!host) return;
 
-    function exportToTelegramBot() {
-      const info = buildCompactBotPayload();
-      updatePayloadMetaPreview();
-
-      const tg = window.Telegram && window.Telegram.WebApp;
-      if (tg && typeof tg.sendData === "function") {
-        tg.sendData(info.json);
-        return true;
-      }
-
-      alert(`Пакет v2 готов (${info.bytes} B). Отправка в бот сработает внутри Telegram.`);
-      return false;
-    }
-
-    function renderTabContent() {
-      const container = document.getElementById("tabContent");
-      if (!container) return;
-
-      if (state.tab === "basket") {
-        container.innerHTML = `
-          <div class="section-title">Продукты и корзина</div>
-          ${state.basket.map((item) => {
-            const unitPrice = getItemPrice(item);
-            return `
-              <div class="item-row">
-                <div>
-                  <div class="item-name">${item.name}</div>
-                  <div class="item-meta">${item.cat} · ${unitPrice} ₺ · ${item.kcal} ккал/100г</div>
-                </div>
-                <div class="qty-box">
-                  <button type="button" class="qty-btn" data-action="dec" data-id="${item.id}">−</button>
-                  <strong>${item.qty}</strong>
-                  <button type="button" class="qty-btn" data-action="inc" data-id="${item.id}">+</button>
-                </div>
+      if (state.view === "recipes") {
+        const list = RECIPES_BY_CUISINE[state.cuisine] || RECIPES_BY_CUISINE["РФ + ТР (микс)"];
+        host.innerHTML = `
+          <div class="card">
+            <div class="lbl">МЕНЮ И РЕЦЕПТЫ · ${state.cuisine}</div>
+            ${list.map((r) => `
+              <div class="recipe-item">
+                <div class="recipe-name">${r.title}</div>
+                <div class="recipe-meta">${r.meta}</div>
+                <div class="recipe-text">${r.text}</div>
               </div>
-            `;
-          }).join("")}
+            `).join("")}
+          </div>
         `;
         return;
       }
 
-      if (state.tab === "recipes") {
-        container.innerHTML = `
-          <div class="section-title">Идеи блюд под выбранные параметры</div>
-          ${RECIPES.map((r) => `
-            <div class="recipe-card">
-              <div class="recipe-title">${r.title}</div>
-              <div class="recipe-desc">${r.desc}</div>
+      const grouped = {};
+      state.items.forEach((item) => {
+        if (!grouped[item.cat]) grouped[item.cat] = [];
+        grouped[item.cat].push(item);
+      });
+
+      host.innerHTML = Object.entries(grouped).map(([cat, list]) => {
+        const catSum = list.reduce((s, it) => s + (it.checked ? getUnitPrice(it) * it.qty : 0), 0);
+        return `
+          <div class="card">
+            <div class="cat-head">
+              <span>${cat}</span>
+              <span>${catSum.toLocaleString("ru-RU")} ₺</span>
             </div>
-          `).join("")}
+            ${list.map((it) => {
+              const unit = getUnitPrice(it);
+              const line = it.checked ? unit * it.qty : 0;
+              const altText = it.altByStore[state.store] || "";
+              return `
+                <div class="prod-row">
+                  <input type="checkbox" class="chk" data-id="${it.id}" ${it.checked ? "checked" : ""} />
+                  <div class="prod-main">
+                    <div class="prod-title">${getItemDisplayName(it)}</div>
+                    <div class="prod-sub">${it.unitLabel} · ${unit} ₺/шт.</div>
+                    <div class="prod-alt">${altText}</div>
+                  </div>
+                  <div class="prod-right">
+                    <div class="qty-ctrl">
+                      <button type="button" data-act="dec" data-id="${it.id}">−</button>
+                      <strong>${it.qty}</strong>
+                      <button type="button" data-act="inc" data-id="${it.id}">+</button>
+                    </div>
+                    <div class="line-price">${line} ₺</div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
         `;
-        return;
-      }
-
-      const totals = state.basket.reduce((acc, item) => {
-        const mult = (Number(item.qty) || 0) * (state.days || 1);
-        acc.kcal += (Number(item.kcal) || 0) * mult;
-        acc.b += (Number(item.b) || 0) * mult;
-        acc.j += (Number(item.j) || 0) * mult;
-        acc.u += (Number(item.u) || 0) * mult;
-        return acc;
-      }, { kcal: 0, b: 0, j: 0, u: 0 });
-
-      const perDayPerPerson = Math.round(totals.kcal / Math.max(1, state.days * state.persons));
-
-      container.innerHTML = `
-        <div class="section-title">Ориентир по КБЖУ за период</div>
-        <div class="item-meta">Средняя калорийность на 1 чел./день: <strong>${perDayPerPerson} ккал</strong></div>
-        <div class="pill-row" style="margin-top: 10px;">
-          <span class="pill">Ккал: ~${totals.kcal}</span>
-          <span class="pill">Б: ~${totals.b} г</span>
-          <span class="pill">Ж: ~${totals.j} г</span>
-          <span class="pill">У: ~${totals.u} г</span>
-        </div>
-      `;
+      }).join("");
     }
 
     function renderAll() {
-      const total = getSafeBasketTotal();
-      const activeCount = state.basket.reduce((s, i) => s + (Number(i.qty) || 0), 0);
+      const spent = getTotalSpent();
+      const rem = state.budget - spent;
+      const pct = state.budget > 0 ? Math.min(100, Math.round((spent / state.budget) * 100)) : 0;
+      const realPct = state.budget > 0 ? Math.round((spent / state.budget) * 100) : 0;
+      const checkedCount = getSelectedItems().length;
+      const totalItemsCount = state.items.length;
+      const payloadInfo = buildPayload();
 
-      document.getElementById("headerSub").textContent =
-        `Магазин ${state.store} · ${state.days} дн. · на ${state.persons} чел.`;
-      document.getElementById("pillBudget").textContent = `Бюджет: ${state.budget} ₺`;
-      document.getElementById("pillStyle").textContent = state.style;
+      document.getElementById("topSub").textContent =
+        `Магазин ${state.store} · ${state.days} дн. · на ${state.persons} чел. · ${state.cuisine}`;
 
-      document.getElementById("budgetInput").value = state.budget;
-      document.getElementById("personsLabel").textContent = `${state.persons} чел.`;
-      document.getElementById("styleSelect").value = state.style;
+      const byteBadge = document.getElementById("byteBadge");
+      byteBadge.textContent = `${payloadInfo.bytes} / ${MAX_BYTES} байт`;
+      byteBadge.classList.toggle("over", payloadInfo.bytes > MAX_BYTES);
 
-      document.querySelectorAll("#storeGrid .store-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.store === state.store);
+      const inTg = Boolean(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
+      document.getElementById("modeBadge").textContent = inTg ? "Telegram Mini App" : "Веб-превью";
+
+      document.querySelectorAll("#storeBtns .store-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.store === state.store);
       });
 
-      document.querySelectorAll("#budgetPresets .chip").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.budget) === Number(state.budget));
+      document.getElementById("budgetLabel").textContent = `${state.budget.toLocaleString("ru-RU")} ₺`;
+      document.getElementById("budgetNum").value = state.budget;
+      document.getElementById("budgetRange").value = Math.min(10000, Math.max(500, state.budget));
+
+      document.querySelectorAll("#budgetPresets .chip").forEach((c) => {
+        c.classList.toggle("active", Number(c.dataset.b) === state.budget);
       });
 
-      document.querySelectorAll("#daysRow .chip").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.days) === Number(state.days));
+      document.querySelectorAll("#daysRow .chip").forEach((c) => {
+        c.classList.toggle("active", Number(c.dataset.d) === state.days);
       });
 
-      document.querySelectorAll("#prefsRow .chip").forEach((btn) => {
-        btn.classList.toggle("active", state.prefs.includes(btn.dataset.pref));
+      document.getElementById("personsText").textContent = `${state.persons} чел.`;
+      document.getElementById("cuisineSelect").value = state.cuisine;
+      document.getElementById("dietSelect").value = state.diet;
+      document.getElementById("dietNote").textContent = DIET_CONFIG[state.diet].note;
+
+      document.getElementById("autoPill").textContent =
+        `Авто (${state.kcal} ккал · Б${state.pGrams}/Ж${state.fGrams}/У${state.cGrams}г)`;
+      document.getElementById("kcalInput").value = state.kcal;
+
+      document.querySelectorAll("#kcalPresets .chip").forEach((c) => {
+        c.classList.toggle("active", Number(c.dataset.k) === state.kcal);
       });
 
-      document.querySelectorAll(".tabs .tab-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tab === state.tab);
+      const fromMacrosKcal = state.pGrams * 4 + state.fGrams * 9 + state.cGrams * 4;
+      document.getElementById("macroCheckText").textContent =
+        `Б×4+Ж×9+У×4 = ${fromMacrosKcal} ккал`;
+
+      document.getElementById("pGrams").value = state.pGrams;
+      document.getElementById("fGrams").value = state.fGrams;
+      document.getElementById("cGrams").value = state.cGrams;
+      document.getElementById("pPct").value = state.pPct;
+      document.getElementById("fPct").value = state.fPct;
+      document.getElementById("cPct").value = state.cPct;
+
+      const sumPct = state.pPct + state.fPct + state.cPct;
+      document.getElementById("balanceLabel").textContent =
+        `Баланс Б / Ж / У: ${state.pPct}% / ${state.fPct}% / ${state.cPct}%`;
+      const stEl = document.getElementById("balanceStatus");
+      if (sumPct === 100) {
+        stEl.textContent = "Совпадает с целью";
+        stEl.style.color = "var(--ok)";
+      } else {
+        stEl.textContent = `Сумма долей: ${sumPct}%`;
+        stEl.style.color = "var(--warn)";
+      }
+
+      document.getElementById("barP").style.width = `${Math.min(100, state.pPct)}%`;
+      document.getElementById("barF").style.width = `${Math.min(100, state.fPct)}%`;
+      document.getElementById("barC").style.width = `${Math.min(100, state.cPct)}%`;
+
+      document.querySelectorAll(".mode-btn").forEach((m) => {
+        m.classList.toggle("active", m.dataset.view === state.view);
       });
 
-      document.getElementById("footerTotal").textContent = `${total} ₺ · ${activeCount} шт.`;
-      document.getElementById("footerSub").textContent =
+      document.getElementById("sumSpent").textContent = `${spent.toLocaleString("ru-RU")} ₺`;
+      const remEl = document.getElementById("sumRem");
+      if (rem >= 0) {
+        remEl.textContent = `Остаток ${rem.toLocaleString("ru-RU")} ₺`;
+        remEl.className = "rem-ok";
+      } else {
+        remEl.textContent = `Перерасход ${Math.abs(rem).toLocaleString("ru-RU")} ₺`;
+        remEl.className = "rem-over";
+      }
+
+      document.getElementById("sumLimit").textContent = `${state.budget.toLocaleString("ru-RU")} ₺`;
+      const bar = document.getElementById("budgetBar");
+      bar.style.width = `${pct}%`;
+      bar.classList.toggle("over", rem < 0);
+
+      document.getElementById("checkedCount").textContent =
+        `Отмечено товаров: ${checkedCount} из ${totalItemsCount}`;
+      document.getElementById("budgetPct").textContent = `${realPct}% бюджета`;
+
+      document.getElementById("botTotal").textContent =
+        `${spent.toLocaleString("ru-RU")} ₺ · ${checkedCount} поз.`;
+      document.getElementById("botSub").textContent =
         `${state.store} · ${state.days} дн. · ${state.persons} чел.`;
 
-      renderTabContent();
-      updatePayloadMetaPreview();
+      renderDynamicSection();
     }
 
-    document.getElementById("storeGrid").addEventListener("click", (e) => {
+    document.getElementById("storeBtns").addEventListener("click", (e) => {
       const btn = e.target.closest(".store-btn");
       if (!btn) return;
       state.store = btn.dataset.store;
       renderAll();
     });
 
-    document.getElementById("budgetInput").addEventListener("input", (e) => {
+    document.getElementById("budgetNum").addEventListener("input", (e) => {
       state.budget = Math.max(0, Number(e.target.value) || 0);
+      renderAll();
+    });
+
+    document.getElementById("budgetRange").addEventListener("input", (e) => {
+      state.budget = Number(e.target.value) || 2500;
       renderAll();
     });
 
     document.getElementById("budgetPresets").addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
-      state.budget = Number(btn.dataset.budget) || 2500;
+      state.budget = Number(btn.dataset.b) || 2500;
       renderAll();
     });
 
     document.getElementById("daysRow").addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
-      state.days = Number(btn.dataset.days) || 5;
+      state.days = Number(btn.dataset.d) || 5;
       renderAll();
     });
 
@@ -699,49 +1249,106 @@
       renderAll();
     });
 
-    document.getElementById("styleSelect").addEventListener("change", (e) => {
-      state.style = e.target.value;
+    document.getElementById("cuisineSelect").addEventListener("change", (e) => {
+      state.cuisine = e.target.value;
       renderAll();
     });
 
-    document.getElementById("prefsRow").addEventListener("click", (e) => {
+    document.getElementById("dietSelect").addEventListener("change", (e) => {
+      applyDietAuto(e.target.value);
+      renderAll();
+    });
+
+    document.getElementById("resetKbjuBtn").addEventListener("click", () => {
+      applyDietAuto(state.diet);
+      renderAll();
+    });
+
+    document.getElementById("kcalInput").addEventListener("input", (e) => {
+      state.kcal = Math.max(0, Number(e.target.value) || 0);
+      syncMacrosFromKcalAndPct();
+      renderAll();
+    });
+
+    document.getElementById("kcalPresets").addEventListener("click", (e) => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
-      const pref = btn.dataset.pref;
-      if (state.prefs.includes(pref)) {
-        state.prefs = state.prefs.filter((p) => p !== pref);
-      } else {
-        state.prefs = [...state.prefs, pref];
+      state.kcal = Number(btn.dataset.k) || 1800;
+      syncMacrosFromKcalAndPct();
+      renderAll();
+    });
+
+    ["pPct", "fPct", "cPct"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+        if (id === "pPct") state.pPct = val;
+        if (id === "fPct") state.fPct = val;
+        if (id === "cPct") state.cPct = val;
+        syncMacrosFromKcalAndPct();
+        renderAll();
+      });
+    });
+
+    ["pGrams", "fGrams", "cGrams"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const val = Math.max(0, Number(e.target.value) || 0);
+        if (id === "pGrams") state.pGrams = val;
+        if (id === "fGrams") state.fGrams = val;
+        if (id === "cGrams") state.cGrams = val;
+        syncPctFromGrams();
+        renderAll();
+      });
+    });
+
+    document.querySelector(".mode-switch").addEventListener("click", (e) => {
+      const btn = e.target.closest(".mode-btn");
+      if (!btn) return;
+      state.view = btn.dataset.view;
+      renderAll();
+    });
+
+    const dynEl = document.getElementById("dynamicSection");
+    dynEl.addEventListener("change", (e) => {
+      if (e.target.matches(".chk")) {
+        const item = state.items.find((i) => i.id === e.target.dataset.id);
+        if (item) {
+          item.checked = e.target.checked;
+          renderAll();
+        }
+      }
+    });
+
+    dynEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".qty-ctrl button");
+      if (!btn) return;
+      const item = state.items.find((i) => i.id === btn.dataset.id);
+      if (!item) return;
+      if (btn.dataset.act === "inc") {
+        item.qty += 1;
+        item.checked = true;
+      } else if (btn.dataset.act === "dec") {
+        item.qty = Math.max(0, item.qty - 1);
+        if (item.qty === 0) item.checked = false;
       }
       renderAll();
     });
 
-    document.querySelector(".tabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".tab-btn");
-      if (!btn) return;
-      state.tab = btn.dataset.tab;
-      renderAll();
+    document.getElementById("sendBtn").addEventListener("click", () => {
+      const info = buildPayload();
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && typeof tg.sendData === "function" && tg.initData) {
+        tg.sendData(info.json);
+      } else {
+        alert(`Пакет готов (${info.bytes}/${MAX_BYTES} байт). Внутри Telegram он уйдёт в чат бота.`);
+      }
     });
-
-    document.getElementById("tabContent").addEventListener("click", (e) => {
-      const btn = e.target.closest(".qty-btn");
-      if (!btn) return;
-      const id = Number(btn.dataset.id);
-      const action = btn.dataset.action;
-      const item = state.basket.find((i) => i.id === id);
-      if (!item) return;
-      if (action === "inc") item.qty = (Number(item.qty) || 0) + 1;
-      if (action === "dec") item.qty = Math.max(0, (Number(item.qty) || 0) - 1);
-      renderAll();
-    });
-
-    document.getElementById("sendBotBtn").addEventListener("click", exportToTelegramBot);
 
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
       window.Telegram.WebApp.expand();
     }
 
+    applyDietAuto("balance");
     renderAll();
   </script>
 </body>
